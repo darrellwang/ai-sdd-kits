@@ -1,0 +1,4 @@
+samples/memo-box/memobox
+samples/memo-box/.memobox/memos.json
+__pycache__/
+*.pyc

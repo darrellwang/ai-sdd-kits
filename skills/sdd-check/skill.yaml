@@ -1,0 +1,15 @@
+name: sdd-check
+version: 1.0.0
+description: Read-only cross-artifact consistency audit that builds an FR-ENQ-AC-Task-Test coverage matrix and reports broken traceability
+author: sdd-kit
+role: engineering
+domain: engineering
+tags:
+  - sdd
+  - traceability
+  - consistency
+  - audit
+dependencies: []
+status: active
+created: 2026-07-25
+updated: 2026-07-25

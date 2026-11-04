@@ -1,0 +1,14 @@
+name: sdd-prio
+version: 1.1.0
+description: Optional strategic priority rating (SPS 1-6) using five weighted factors with evidence-based scoring
+author: sdd-kit
+role: product
+domain: business
+tags:
+  - sdd
+  - priority
+  - scoring
+dependencies: []
+status: active
+created: 2026-07-23
+updated: 2026-07-25

@@ -1,0 +1,16 @@
+name: sdd-slice
+version: 2.0.0
+description: Creates a story with design spec (design.md incl. AC mapping table) and TDD implementation plan (build-plan.md with verifies and [P] markers), registered in the story registry
+author: sdd-kit
+role: engineering
+domain: engineering
+tags:
+  - sdd
+  - story
+  - design
+  - tdd
+dependencies:
+  - sdd-init
+status: active
+created: 2026-07-23
+updated: 2026-07-25

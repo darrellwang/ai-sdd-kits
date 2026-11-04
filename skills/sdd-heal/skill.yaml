@@ -1,0 +1,16 @@
+name: sdd-heal
+version: 2.0.0
+description: Iteratively fixes BR or ER spec defects based on sdd-score reports, looping up to 5 rounds until the score reaches 90%
+author: sdd-kit
+role: product
+domain: business
+tags:
+  - sdd
+  - business-spec
+  - engineering-spec
+  - improvement
+dependencies:
+  - sdd-score
+status: active
+created: 2026-07-23
+updated: 2026-07-25

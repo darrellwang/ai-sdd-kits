@@ -1,0 +1,15 @@
+name: sdd-audit
+version: 2.0.0
+description: Reviews story implementation across six dimensions including constitution compliance, with severity gating and a re-review loop
+author: sdd-kit
+role: engineering
+domain: engineering
+tags:
+  - sdd
+  - review
+  - quality
+dependencies:
+  - sdd-build
+status: active
+created: 2026-07-23
+updated: 2026-07-25

@@ -1,0 +1,14 @@
+name: sdd-init
+version: 2.0.0
+description: Scaffolds the project: project.md, project-guidelines, non-negotiables, tech-stack, acceptance gates, code-style-guide and the specs/ directory tree
+author: sdd-kit
+role: engineering
+domain: engineering
+tags:
+  - sdd
+  - setup
+  - scaffolding
+dependencies: []
+status: active
+created: 2026-07-23
+updated: 2026-07-25

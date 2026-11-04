@@ -1,0 +1,33 @@
+---
+description: SDD Agent Kit 常驻纪律——规格进仓库、ready 禁就地改行为、门槛与偏差单点权威
+alwaysApply: true
+---
+
+# SDD Agent Kit — Agent 常驻指令
+
+本规则与各 Skill 的 `SKILL.md` 互补，不替代 Skill。规格相关工序必须先读对应 Skill 再执行。
+
+## 铁律（违反即停手并说明）
+
+1. `status: ready`（或已发布）的规格：**禁止就地改行为条文** → 走 `sdd-revise`
+2. 覆盖率等门槛数字：**只改** `specs/acceptance-gates.md`
+3. 实现期偏差：**只记** 对应切片的 `delivery-notes.md`（LOCAL / BEHAVIORAL / SPEC-SPLIT）
+4. 行为级偏差、已发布规格修订、不可协商条款变更：**必须等人批准**后再落盘
+5. 写规格或改行为代码前：列出将改路径 / 摘要；标了需确认的步骤先问用户
+
+## 场景 → 默认串法
+
+- **首次建项（1 的路径）**：`sdd-init` → `sdd-biz` → `sdd-score` →（`sdd-heal` / `sdd-clarify`）→ 人确认 BR ready → `sdd-derive` → `sdd-slice` → `sdd-build` → `sdd-audit` → `sdd-check`
+- **已有代码首次引入**：`sdd-init`（只读推断，不擅改业务代码）→ 为关键能力补 BR/ER（对齐现状）→ 按风险开切片 → build / audit / check
+- **迭代演进（N 的路径）**：`sdd-check` → `sdd-revise` PROPOSE（人批准）→ slice → build → audit → `sdd-revise` ARCHIVE → `sdd-check`
+- **只改实现、不改对外行为**：当前切片内 `sdd-build`；LOCAL 记 `delivery-notes.md`，不改 ready 正文
+
+## 追溯与格式
+
+- 文档链：`BZ-*` → `EN-*` → 切片 `design.md`（`sourced-from` / `owned-by`）
+- 条目链：`FR-*` → `ENQ-*` → `[AC-NNN]` → plan 任务 → 测试（`covers` / `verifies`）
+- 状态仅：`draft` / `in-review` / `ready` / `done` / `cancelled`
+- 验收必须可判定（Gherkin + `[AC-NNN]`）；需求句可证伪
+- 可编辑真相只在仓库 `specs/`；门槛与偏差各自只有一个权威落点
+
+完整说明见套件 `agent/STANDING_cn.md` 与 `docs/sdd-kit-overview_cn.md`。

@@ -1,0 +1,33 @@
+---
+description: SDD Agent Kit standing rules — specs live in git, ready specs are not edited in place, gates and drift each have one home
+alwaysApply: true
+---
+
+# SDD Agent Kit — standing instructions
+
+This rule complements each skill's `SKILL.md`. It does not replace a skill. Read the skill before any spec procedure.
+
+## Hard rules (stop and explain on breach)
+
+1. Specs in `ready` (or published): **no in-place behavior edits** → use `sdd-revise`
+2. Gate numbers (coverage and the like): **only** in `specs/acceptance-gates.md`
+3. Implementation drift: **only** in that slice's `delivery-notes.md` (LOCAL / BEHAVIORAL / SPEC-SPLIT)
+4. Behavioral drift, published-spec revisions, non-negotiable changes: **human approval** before write
+5. Before writing specs or behavior code: list the paths and a summary; ask before a step that needs confirmation
+
+## Scenario → default workflow
+
+- **First project (path of 1):** `sdd-init` → `sdd-biz` → `sdd-score` → (`sdd-heal` / `sdd-clarify`) → human BR ready → `sdd-derive` → `sdd-slice` → `sdd-build` → `sdd-audit` → `sdd-check`
+- **Existing codebase, first adopt:** `sdd-init` (read-only infer; do not edit product code unasked) → backfill BR/ER for key capabilities → risk-ordered slices → build / audit / check
+- **Iteration (path of N):** `sdd-check` → `sdd-revise` PROPOSE (human approval) → slice → build → audit → `sdd-revise` ARCHIVE → `sdd-check`
+- **Implementation only, no user-visible behavior change:** `sdd-build` in the current slice; record LOCAL drift in `delivery-notes.md`; do not edit ready prose
+
+## Trace and format
+
+- Docs: `BZ-*` → `EN-*` → slice `design.md` (`sourced-from` / `owned-by`)
+- Items: `FR-*` → `ENQ-*` → `[AC-NNN]` → plan tasks → tests (`covers` / `verifies`)
+- Status only: `draft` / `in-review` / `ready` / `done` / `cancelled`
+- Acceptance must be decidable (Gherkin + `[AC-NNN]`); requirements must be falsifiable
+- Editable truth lives only in `specs/`; gates and drift each have one authoritative home
+
+Full text: `agent/STANDING.md` and `docs/sdd-kit-overview.md`.

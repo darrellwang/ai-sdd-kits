@@ -1,0 +1,18 @@
+name: sdd-revise
+version: 1.0.0
+description: Manages iterative changes to published specs via delta proposals and deterministic archive merge
+author: sdd-kit
+role: engineering
+domain: engineering
+tags:
+  - sdd
+  - change-management
+  - delta
+  - iteration
+dependencies:
+  - sdd-slice
+  - sdd-build
+  - sdd-audit
+status: active
+created: 2026-07-25
+updated: 2026-07-25

@@ -1,0 +1,14 @@
+name: sdd-biz
+version: 2.0.0
+description: Generates a business requirement spec; draft-first by default with [NEEDS CLARIFICATION] markers, optional 7-phase deep interview, FR/NFR/SC item-level IDs
+author: sdd-kit
+role: product
+domain: business
+tags:
+  - sdd
+  - business-spec
+  - interview
+dependencies: []
+status: active
+created: 2026-07-23
+updated: 2026-07-25

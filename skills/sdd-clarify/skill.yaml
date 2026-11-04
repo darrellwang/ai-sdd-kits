@@ -1,0 +1,14 @@
+name: sdd-clarify
+version: 1.1.0
+description: Scans spec documents for 10 ambiguity categories and resolves them through at most 5 targeted clarification questions
+author: sdd-kit
+role: product
+domain: business
+tags:
+  - sdd
+  - clarification
+  - quality
+dependencies: []
+status: active
+created: 2026-07-23
+updated: 2026-07-25

@@ -1,0 +1,15 @@
+name: sdd-build
+version: 2.0.0
+description: Implements a story following its build-plan.md with strict TDD cycles, acceptance-gates-driven coverage, checkpoint commits, three-state backflow protocol and a convergence loop
+author: sdd-kit
+role: engineering
+domain: engineering
+tags:
+  - sdd
+  - implementation
+  - tdd
+dependencies:
+  - sdd-slice
+status: active
+created: 2026-07-23
+updated: 2026-07-25

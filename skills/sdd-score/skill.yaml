@@ -1,0 +1,15 @@
+name: sdd-score
+version: 1.1.0
+description: Scores spec documents across 20 quality dimensions with Go/Revise/Major-Revise verdicts and an actionable improvement list
+author: sdd-kit
+role: product
+domain: business
+tags:
+  - sdd
+  - quality
+  - scoring
+dependencies:
+  - sdd-clarify
+status: active
+created: 2026-07-23
+updated: 2026-07-25
