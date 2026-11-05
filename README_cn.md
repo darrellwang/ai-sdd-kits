@@ -2,7 +2,7 @@
 
 > English：[English](./README.md)
 
-面向 Cursor / CodeBuddy / Claude Code / GitHub Copilot 的规格驱动开发（SDD）Agent 技能套件。文档默认英文；中文版在扩展名前加 `_cn`。
+SDD Agent Kit（仓库与插件名 `ai-sdd-kits`）是面向 Cursor / CodeBuddy / Claude Code / GitHub Copilot 的规格驱动开发（SDD）Agent 技能套件。文档默认英文；中文版在扩展名前加 `_cn`。
 
 第一次用？先读 [5 分钟快速上手](docs/quickstart_cn.md)。
 

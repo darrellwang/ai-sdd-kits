@@ -2,7 +2,7 @@
 
 > 中文：[中文](./README_cn.md)
 
-Spec-driven development (SDD) agent kit for Cursor / CodeBuddy / Claude Code / GitHub Copilot. Docs are English by default. A Chinese copy uses `_cn` before the extension.
+SDD Agent Kit (repository and plugin name `ai-sdd-kits`) is a spec-driven development kit for Cursor / CodeBuddy / Claude Code / GitHub Copilot. Docs are English by default. A Chinese copy uses `_cn` before the extension.
 
 New here? Read the [5-minute quickstart](docs/quickstart.md).
 

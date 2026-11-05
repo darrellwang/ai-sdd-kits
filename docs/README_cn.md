@@ -12,17 +12,17 @@ SDD Agent Kit 文档默认是英文。有中文版时，文件名在扩展名前
 | Agent 常驻指令 | [../agent/STANDING.md](../agent/STANDING.md) | [../agent/STANDING_cn.md](../agent/STANDING_cn.md) |
 | Skill 编写规范 | [skill-authoring-guide.md](./skill-authoring-guide.md) | [skill-authoring-guide_cn.md](./skill-authoring-guide_cn.md) |
 | 样例演练 | [sample-walkthrough.md](./sample-walkthrough.md) | [sample-walkthrough_cn.md](./sample-walkthrough_cn.md) |
-| 方法取舍说明 | [method-review.md](./method-review.md) | [method-review_cn.md](./method-review_cn.md) |
-| 演进笔记 | [evolution-notes.md](./evolution-notes.md) | [evolution-notes_cn.md](./evolution-notes_cn.md) |
-| SDD 框架对比（仅中文） | — | [sdd-frameworks-comparison.md](./sdd-frameworks-comparison.md) |
+| SDD 框架对比（仅中文，背景材料） | — | [sdd-frameworks-comparison.md](./sdd-frameworks-comparison.md) |
 
 ## 建议阅读顺序
 
-1. 总览 → 理解契约、1/N 生命周期与十二个 Skill
+1. 总览 → 理解契约、1/N 生命周期、十二个 Skill，以及设计取舍
 2. Agent 常驻指令 → 安装 `agent/`，让会话默认遵守铁律
 3. 使用指南 → 在 Cursor / CodeBuddy 安装并跑通 empty-repo / existing-codebase
 4. 样例演练 → 对照 `samples/memo-box`
 5. 编写规范 → 仅在扩展 Skill 时阅读
+
+框架对比是某一天的选型备忘，不在阅读顺序里。设计取舍在总览里；旧名对照表在使用指南 §4.6。
 
 ## 维护检查
 

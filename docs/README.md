@@ -12,17 +12,17 @@ SDD Agent Kit docs are English by default. A Chinese copy, when it exists, uses 
 | Agent standing instructions | [../agent/STANDING.md](../agent/STANDING.md) | [../agent/STANDING_cn.md](../agent/STANDING_cn.md) |
 | Skill authoring | [skill-authoring-guide.md](./skill-authoring-guide.md) | [skill-authoring-guide_cn.md](./skill-authoring-guide_cn.md) |
 | Sample walkthrough | [sample-walkthrough.md](./sample-walkthrough.md) | [sample-walkthrough_cn.md](./sample-walkthrough_cn.md) |
-| Method review | [method-review.md](./method-review.md) | [method-review_cn.md](./method-review_cn.md) |
-| Evolution notes | [evolution-notes.md](./evolution-notes.md) | [evolution-notes_cn.md](./evolution-notes_cn.md) |
-| SDD frameworks comparison (中文) | — | [sdd-frameworks-comparison.md](./sdd-frameworks-comparison.md) |
+| SDD frameworks comparison (中文, background) | — | [sdd-frameworks-comparison.md](./sdd-frameworks-comparison.md) |
 
 ## Suggested reading order
 
-1. Overview → covenants, the path of 1 / N, and the twelve skills
+1. Overview → covenants, the path of 1 / N, the twelve skills, and the design choices
 2. Standing instructions → install `agent/` so every session keeps the hard rules
 3. Usage guide → install into Cursor / CodeBuddy and run empty-repo / existing-codebase
 4. Sample walkthrough → follow `samples/memo-box`
 5. Authoring guide → only when adding a skill
+
+The frameworks comparison is a point-in-time design note. It is not part of the reading order. Design choices live in the overview; the old-name map lives in the usage guide §4.6.
 
 ## Maintenance check
 

@@ -1,6 +1,6 @@
 # SDD Agent Kit — 总览
 
-> 一套面向 AI IDE 的规格驱动开发（SDD）Agent 技能套件：规格进仓库、追溯可计算、实现走切片、变更走差分。
+> SDD Agent Kit（仓库与插件名 `ai-sdd-kits`）是一套面向 AI IDE 的规格驱动开发（SDD）Agent 技能套件：规格进仓库、追溯可计算、实现走切片、变更走差分。
 >
 > 版本：**1.0**（2026-07-27）· English：[English](./sdd-kit-overview.md)
 
@@ -228,14 +228,7 @@ python3 skills/sdd-check/scripts/validate-specs.py specs/
 
 ## 安装
 
-```bash
-# 在业务仓库根目录；升级时重跑
-python3 /path/to/ai-sdd-kits/scripts/install.py . --ide cursor --lang cn   # cursor | codebuddy | claude | copilot
-```
-
-Claude Code 也可以用插件安装 Skill：`/plugin install ai-sdd-kits --marketplace darrellwang/ai-sdd-kits`。
-
-逐步操作见 [使用指南](./sdd-kit-usage-guide_cn.md)。样例见 `samples/memo-box` 与 [样例演练](./sample-walkthrough_cn.md)。
+一条命令见 [快速上手](./quickstart_cn.md)。各 IDE 路径、手动复制、以及哪些文件该提交，见 [使用指南](./sdd-kit-usage-guide_cn.md) §2。逐步对照样例见 [样例演练](./sample-walkthrough_cn.md)。
 
 ## 仓库布局
 
@@ -246,3 +239,35 @@ ai-sdd-kits/
 ├── samples/memo-box/       # 本地备忘收件箱 CLI 样例
 └── docs/                   # 默认英文；中文文件名带 _cn
 ```
+
+## 设计取舍
+
+### 坚持的
+
+| 取舍 | 理由 |
+|------|------|
+| 规格与代码同仓 | 避免双源真相 |
+| 条目级 ID + 机器校验 | 「有没有测到」可回答 |
+| 已发布规格走 delta | 防止静默改写破坏下游追溯 |
+| 偏差账本单点（`delivery-notes.md`） | 设计文档保持「应然」，账本保持「实然」 |
+| 人拍板门禁 | Agent 速度快，决策责任仍在人 |
+
+### 明确不做的
+
+| 不做 | 理由 |
+|------|------|
+| 绑定单一云厂商或 IDE 品牌 | 模板应可移植 |
+| 把优先级评分设为硬门禁 | `sdd-prio` 可选，跳过不扣质量分 |
+| 在多个文件复制覆盖率数字 | 一律引用 `acceptance-gates.md` |
+| 就地编辑 `ready` 行为条文 | 必须 `sdd-revise` |
+
+### 与同类工具的相对位置
+
+| 能力 | 本套件 | 常见清单式规格套件 |
+|------|--------|-------------------|
+| 结构校验脚本 | 有（零依赖） | 有的有、有的靠人工 |
+| 发布后变更协议 | delta + 归档合并 | 常依赖手工改文 |
+| 实现期漂移分级 | LOCAL / BEHAVIORAL / SPEC-SPLIT | 常只有「记一笔」 |
+| 样例域 | 备忘收件箱 CLI | 多为任务/待办演示 |
+
+这是本仓库选择的可执行纪律。某一天和其他框架的对照见 [框架对比](./sdd-frameworks-comparison.md)（背景材料，不在阅读顺序里）。

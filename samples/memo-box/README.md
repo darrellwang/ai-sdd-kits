@@ -4,7 +4,7 @@ Local memo-inbox CLI (Go ≥ 1.22, standard library only). Shows item-level trac
 
 > 中文：[中文](./README_cn.md)
 
-Prompts, skill order, build and install: [sample walkthrough](../../docs/sample-walkthrough.md).
+Prompts and skill order: [sample walkthrough](../../docs/sample-walkthrough.md).
 
 ## Quick start
 
@@ -32,6 +32,13 @@ go run ./cmd/memobox stop buy-milk
 
 ## Distribution
 
-The artifact is a **single binary**: no daemon, no server. Copy `memobox` onto the target `PATH`, or use `go install`. Cross-compile examples are in the walkthrough, §3.1.
+The artifact is a **single binary**: no daemon, no server. Copy `memobox` onto the target `PATH`, or use `go install`.
+
+```bash
+# optional cross-compile
+GOOS=linux   GOARCH=amd64 go build -o memobox-linux-amd64   ./cmd/memobox
+GOOS=darwin  GOARCH=arm64 go build -o memobox-darwin-arm64  ./cmd/memobox
+GOOS=windows GOARCH=amd64 go build -o memobox.exe           ./cmd/memobox
+```
 
 State file: `$MEMOBOX_HOME/memos.json` (default `.memobox/memos.json`).

@@ -362,10 +362,23 @@ Then same as empty-repo: implement → review → analyze.
 
 ### 4.6 Partial `specs/` already present (v1 or hand-written → v2)
 
-1. Read [Optimization record · breaking changes](./evolution-notes.md).
-2. Normalize frontmatter and item IDs; extract thresholds to `acceptance-gates.md`; add `non-negotiables.md`.
-3. Run `validate-specs.py`.
-4. Behavior changes go through `sdd-revise`.
+Older names map as follows. After the rename, re-run the validator (step 2).
+
+| Older | This kit |
+|-------|----------|
+| `sdd-*` skills | `sdd-init`, `sdd-slice`, `sdd-derive`, … |
+| `sdd-ledger.mdc` | `sdd-agent-kit.mdc` (`agent/cursor/`) |
+| `product.md` / `constitution.md` / `quality-gates.md` | `project.md` / `non-negotiables.md` / `acceptance-gates.md` |
+| `vision.md` / `voice-and-naming.md` / `stack.md` / `style-guides/` | `project.md` / `project-guidelines.md` / `tech-stack.md` / `code-style-guide/` |
+| `dd.md` / `plan.md` / `summary.md` | `design.md` / `build-plan.md` / `delivery-notes.md` |
+| `br/` / `biz/` / `eng/` / `eng-reqs/` | `biz-req/` / `eng-req/` |
+| `derives-from` / `doc-type` | `sourced-from` / `artifact-kind` |
+| Backflow MINOR/MAJOR | Drift LOCAL/BEHAVIORAL (+ SPEC-SPLIT) |
+| Covenants `C1`…`C9` | `CV1`…`CV7`: C1+C5→CV1, C2→CV2, C3→CV3 (+ proven by tests), C4+C6→CV4, C7→CV5 (+ delta-only changes), C8+C9→CV6, new CV7 (process scales with risk) |
+
+1. Normalize frontmatter and item IDs; extract thresholds to `acceptance-gates.md`; add `non-negotiables.md`.
+2. Run `validate-specs.py`.
+3. Behavior changes go through `sdd-revise`.
 
 ### 4.7 existing-codebase checklist
 
@@ -446,7 +459,7 @@ Not recommended — item-level coverage and `sdd-check` break down. Spikes OK lo
 Map them to `[AC-NNN]` in the AC table; add only gaps. Do not delete good tests just to force a theatrical Red.
 
 **A skill from an older kit version is not found?**  
-Skills were renamed in v2 — see the rename map in [evolution notes](./evolution-notes.md), then reinstall with `scripts/install.py`.
+Skills and spec files were renamed — the map is in §4.6. Then reinstall with `scripts/install.py`.
 
 **Install only a subset?**  
 Minimum loop: `sdd-init` + `sdd-biz` + `sdd-score` + `sdd-derive` + `sdd-slice` + `sdd-build` + `sdd-audit`. Strongly add `sdd-check`; add `sdd-revise` for iteration.

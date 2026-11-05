@@ -36,46 +36,11 @@ memobox stop buy-milk     # 停止并输出耗时
 列出当前可用的 SDD skills，并说明 sdd-init 会产出哪些文件
 ```
 
-## 3. 编译、安装、运行与验证
+## 3. 验证
 
-以下均在 `samples/memo-box` 目录执行（新项目把路径换成你的仓库根即可）。
+编译、安装、运行和交叉编译见 [memo-box README](../samples/memo-box/README_cn.md)。下面的命令都在 `samples/memo-box` 目录执行。
 
-### 3.1 编译
-
-```bash
-cd samples/memo-box
-
-# 当前目录产出二进制
-go build -o memobox ./cmd/memobox
-
-# 交叉编译示例（可选）
-GOOS=linux   GOARCH=amd64 go build -o memobox-linux-amd64   ./cmd/memobox
-GOOS=darwin  GOARCH=arm64 go build -o memobox-darwin-arm64  ./cmd/memobox
-GOOS=windows GOARCH=amd64 go build -o memobox.exe           ./cmd/memobox
-```
-
-本样例是单二进制 CLI，**没有服务端、没有容器编排、没有云部署**。所谓「部署」= 把二进制放到 PATH 可执行位置（或任意目录后用绝对路径调用）。
-
-### 3.2 安装到本机 PATH
-
-```bash
-# 安装到 GOPATH/bin 或 GOBIN（需该目录已在 PATH 中）
-go install ./cmd/memobox
-
-# 或手动安装
-go build -o memobox ./cmd/memobox
-sudo mv memobox /usr/local/bin/   # Linux / macOS 示例
-```
-
-### 3.3 不安装直接跑
-
-```bash
-go run ./cmd/memobox start buy-milk
-go run ./cmd/memobox status
-go run ./cmd/memobox stop buy-milk
-```
-
-### 3.4 测试与静态检查
+### 3.1 测试与静态检查
 
 ```bash
 go test ./... -v -count=1     # 样例 26 个测试全绿
@@ -84,7 +49,7 @@ gofmt -l .                    # 无输出 = 通过
 go vet ./...                  # 无输出 = 通过
 ```
 
-### 3.5 规格结构校验（可进 CI）
+### 3.2 规格结构校验（可进 CI）
 
 ```bash
 # 在套件仓库内相对路径：
@@ -92,7 +57,7 @@ python3 ../../skills/sdd-check/scripts/validate-specs.py specs/
 # → 期望 0 error / 0 warning
 ```
 
-### 3.6 手动冒烟（对齐 ER 的 Gherkin）
+### 3.3 手动冒烟（对齐 ER 的 Gherkin）
 
 ```bash
 export MEMOBOX_HOME=/tmp/memobox-demo
@@ -106,7 +71,7 @@ go run ./cmd/memobox stop ghost       # → error: memo not found
 cat "$MEMOBOX_HOME/memos.json"       # 查看持久化状态
 ```
 
-### 3.7 发布清单（样例级）
+### 3.4 发布清单（样例级）
 
 | 步骤 | 命令 / 动作 | 通过标准 |
 |------|-------------|----------|
@@ -328,7 +293,7 @@ Critical / High 不可忽略，修完必须复评。期望样例级结论：APPR
 Run sdd-check
 ```
 
-或只跑脚本（见 §3.5）。期望：0 error；Critical 断链为 0。
+或只跑脚本（见 §3.2）。期望：0 error；Critical 断链为 0。
 
 **对照产物：** `specs/integrity-report.md`
 
@@ -336,7 +301,7 @@ Run sdd-check
 
 ### Step 10 — 编译安装与冒烟
 
-按 §3 执行 `go build` / `go install` / 手动冒烟。新项目若有额外分发方式（容器、包管理器），写进你自己的 `tech-stack.md`「构建与分发」节——memo-box 仅单二进制拷贝。
+按 [memo-box README](../samples/memo-box/README_cn.md) 编译安装，再按 §3.3 冒烟。新项目若有额外分发方式（容器、包管理器），写进你自己的 `tech-stack.md`「构建与分发」节——memo-box 仅单二进制拷贝。
 
 ## 5. 目录结构与追溯链
 

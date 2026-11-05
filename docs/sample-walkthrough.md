@@ -36,44 +36,11 @@ Sanity-check skills in the Agent chat:
 List the available SDD skills and say which files sdd-init produces
 ```
 
-## 3. Build, Install, Run, Verify
+## 3. Verify
 
-All commands below are from `samples/memo-box` (use your repo root for a new project).
+Build, install, run, and cross-compile: [memo-box README](../samples/memo-box/README.md). Commands below are from `samples/memo-box`.
 
-### 3.1 Build
-
-```bash
-cd samples/memo-box
-
-go build -o memobox ./cmd/memobox
-
-# Optional cross-compile
-GOOS=linux   GOARCH=amd64 go build -o memobox-linux-amd64   ./cmd/memobox
-GOOS=darwin  GOARCH=arm64 go build -o memobox-darwin-arm64  ./cmd/memobox
-GOOS=windows GOARCH=amd64 go build -o memobox.exe           ./cmd/memobox
-```
-
-This sample is a single binary CLI — **no server, no containers, no cloud deploy**. “Deploy” means putting the binary on `PATH` (or running it by absolute path).
-
-### 3.2 Install to PATH
-
-```bash
-go install ./cmd/memobox
-
-# Or
-go build -o memobox ./cmd/memobox
-sudo mv memobox /usr/local/bin/   # Linux / macOS example
-```
-
-### 3.3 Run without installing
-
-```bash
-go run ./cmd/memobox start buy-milk
-go run ./cmd/memobox status
-go run ./cmd/memobox stop buy-milk
-```
-
-### 3.4 Tests and static checks
+### 3.1 Tests and static checks
 
 ```bash
 go test ./... -v -count=1
@@ -82,14 +49,14 @@ gofmt -l .
 go vet ./...
 ```
 
-### 3.5 Spec structure validation (CI-ready)
+### 3.2 Spec structure validation (CI-ready)
 
 ```bash
 python3 ../../skills/sdd-check/scripts/validate-specs.py specs/
 # → expect 0 error / 0 warning
 ```
 
-### 3.6 Manual smoke (mirrors ER Gherkin)
+### 3.3 Manual smoke (mirrors ER Gherkin)
 
 ```bash
 export MEMOBOX_HOME=/tmp/memobox-demo
@@ -103,7 +70,7 @@ go run ./cmd/memobox stop ghost       # → error: memo not found
 cat "$MEMOBOX_HOME/memos.json"
 ```
 
-### 3.7 Release checklist (sample-scale)
+### 3.4 Release checklist (sample-scale)
 
 | Step | Action | Pass criteria |
 |------|--------|---------------|
@@ -264,7 +231,7 @@ Critical/High cannot be ignored. Sample outcome: APPROVE.
 Run sdd-check
 ```
 
-Or the script in §3.5. Expect 0 Critical.
+Or the script in §3.2. Expect 0 Critical.
 
 **Compare to:** `integrity-report.md`
 
@@ -272,7 +239,7 @@ Or the script in §3.5. Expect 0 Critical.
 
 ### Step 10 — Build, install, smoke
 
-Follow §3. If your new project needs containers or package registries, document them in your own `tech-stack.md` “Build & distribution” section — memo-box only ships a binary copy.
+Build and install from the [memo-box README](../samples/memo-box/README.md), then smoke-test with §3.3. If your new project needs containers or package registries, document them in your own `tech-stack.md` “Build & distribution” section — memo-box only ships a binary copy.
 
 ## 5. Structure and Traceability
 

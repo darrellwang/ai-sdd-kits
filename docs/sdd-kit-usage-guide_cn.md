@@ -399,16 +399,28 @@ Run sdd-slice：为 <模块> 补齐与 EN-XXX 对齐的验收测试与必要修�
 
 ### 4.6 已有项目若已有部分 `specs/`（从 v1 或手写迁到 v2）
 
-1. 读 [优化记录 · 破坏性变更与迁移](./evolution-notes_cn.md)。
-2. 统一 frontmatter：`artifact-kind`、`sourced-from`/`owned-by`、五态 `status`、条目 ID。
-3. 抽出覆盖率数字到 `acceptance-gates.md`；补 `non-negotiables.md`。
-4. 跑：
+旧名对照如下。改完后按第 2 步重跑校验。
+
+| 旧常见名 | 本套件 |
+|----------|--------|
+| `sdd-setup` 等 | `sdd-init` / `sdd-slice` / `sdd-derive` / … |
+| `sdd-ledger.mdc` | `sdd-agent-kit.mdc`（`agent/cursor/`） |
+| `product.md` / `constitution.md` / `quality-gates.md` | `project.md` / `non-negotiables.md` / `acceptance-gates.md` |
+| `vision.md` / `voice-and-naming.md` / `stack.md` / `style-guides/` | `project.md` / `project-guidelines.md` / `tech-stack.md` / `code-style-guide/` |
+| `dd.md` / `plan.md` / `summary.md` | `design.md` / `build-plan.md` / `delivery-notes.md` |
+| `br/` / `biz/` / `eng/` / `eng-reqs/` | `biz-req/` / `eng-req/` |
+| `derives-from` / `doc-type` | `sourced-from` / `artifact-kind` |
+| Backflow MINOR/MAJOR | Drift LOCAL/BEHAVIORAL（另有 SPEC-SPLIT） |
+| 契约 `C1`…`C9` | `CV1`…`CV7`：C1+C5→CV1，C2→CV2，C3→CV3（新增「由测试证明」），C4+C6→CV4，C7→CV5（新增「只能增量修改」），C8+C9→CV6，新增 CV7（流程与风险成正比） |
+
+1. 统一 frontmatter：`artifact-kind`、`sourced-from`/`owned-by`、五态 `status`、条目 ID。抽出覆盖率数字到 `acceptance-gates.md`；补 `non-negotiables.md`。
+2. 跑：
 
 ```bash
 python3 skills/sdd-check/scripts/validate-specs.py specs/
 ```
 
-5. 有行为变更需求时用 `sdd-revise`，不要直接改 `ready` 文档正文。
+3. 有行为变更需求时用 `sdd-revise`，不要直接改 `ready` 文档正文。
 
 ### 4.7 existing-codebase 一句话清单
 
@@ -494,7 +506,7 @@ A：不推荐。无 FR 的 ER 无法做条目级覆盖自检，`sdd-check` 会�
 A：优先把现有测试映射到 `[AC-NNN]`（在 `design.md` AC 映射表写清）；缺口才补测。不要为「形式上的 Red」删除已有有效测试。
 
 **Q：旧版本的 Skill 名找不到？**  
-A：v2 对 Skill 做了更名，对照 [演进说明](./evolution-notes_cn.md) 中的更名表，然后用 `scripts/install.py` 重新安装。
+A：Skill 和规格文件都改过名，对照表在 §4.6。然后用 `scripts/install.py` 重新安装。
 
 **Q：能否只装部分 Skill？**  
 A：可以。最小闭环：`sdd-init` + `sdd-biz` + `sdd-score` + `sdd-derive` + `sdd-slice` + `sdd-build` + `sdd-audit`。强烈建议加上 `sdd-check`；有迭代则加 `sdd-revise`。

@@ -1,6 +1,6 @@
 # SDD Agent Kit — Overview
 
-> An SDD Agent skill kit for AI IDEs: specs live in git, trace links are computable, delivery happens in work-slices, published changes go through deltas.
+> SDD Agent Kit (repository and plugin name `ai-sdd-kits`) is a spec-driven development kit for AI IDEs: specs live in git, trace links are computable, delivery happens in work-slices, published changes go through deltas.
 >
 > Version **1.0** (2026-07-27) · 中文：[中文](./sdd-kit-overview_cn.md)
 
@@ -180,14 +180,7 @@ python3 skills/sdd-check/scripts/validate-specs.py specs/
 
 ## Install
 
-```bash
-# from the product repo root; re-run to upgrade
-python3 /path/to/ai-sdd-kits/scripts/install.py . --ide cursor   # cursor | codebuddy | claude | copilot; --lang cn
-```
-
-Claude Code can also take the skills as a plugin: `/plugin install ai-sdd-kits --marketplace darrellwang/ai-sdd-kits`.
-
-See [usage guide](./sdd-kit-usage-guide.md) and sample `samples/memo-box`.
+One command, in the [quickstart](./quickstart.md). IDE paths, manual copy, and what to commit: [usage guide](./sdd-kit-usage-guide.md) §2. The worked example is the [sample walkthrough](./sample-walkthrough.md).
 
 ## Repository layout
 
@@ -198,3 +191,24 @@ ai-sdd-kits/
 ├── samples/memo-box/       # local memo-inbox CLI sample
 └── docs/                   # English by default; Chinese copies are *_cn.md
 ```
+
+## Design choices
+
+### We keep
+
+- Specs and code in one repo
+- Item-level IDs + machine validation
+- Deltas for published behavior changes
+- Single drift ledger (`delivery-notes.md`)
+- Human gates on irreversible decisions
+
+### We refuse
+
+- Vendor/IDE lock-in as a hard dependency
+- Priority banding as a quality hard gate
+- Duplicated coverage numbers
+- In-place edits of `ready` behavior text
+
+### Relative stance
+
+Compared with checklist-style spec kits, this kit emphasizes a zero-dependency validator, an explicit post-publish revise protocol, and a three-way drift classification (LOCAL / BEHAVIORAL / SPEC-SPLIT). The sample domain is a local memo inbox CLI rather than a generic todo demo. A point-in-time comparison is in [sdd-frameworks-comparison.md](./sdd-frameworks-comparison.md) (Chinese; background, not part of the reading order).
