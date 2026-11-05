@@ -16,7 +16,7 @@ updated: 2026-07-25
 | 结构校验 | 0 error / 0 warning（`validate-specs.py`） |
 | Critical 问题 | 0 |
 | High 问题 | 0 |
-| 追溯覆盖率 | 4/4 FR、4/4 ERQ、7/7 AC 均有下游认领（100%） |
+| 追溯覆盖率 | 4/4 FR、4/4 ENQ、7/7 AC 均有下游认领（100%） |
 | 结论 | 健康 |
 
 ## 1. 结构校验结果
@@ -29,7 +29,7 @@ updated: 2026-07-25
 
 ## 2. 覆盖矩阵
 
-| FR | ERQ | AC | Story | Task | Test | 状态 |
+| FR | ENQ | AC | Story | Task | Test | 状态 |
 |----|-----|----|-------|------|------|------|
 | FR-001 | ENQ-001 | AC-001 | EN-CORE-001-memo-lifecycle | Task 1.1 / 2.1 | `TestStart_CreatesRunningMemo` | ✅ |
 | FR-001 | ENQ-001 | AC-002 | EN-CORE-001-memo-lifecycle | Task 2.1 | `TestStart_AlreadyRunning` | ✅ |
@@ -47,7 +47,7 @@ updated: 2026-07-25
 
 ### High — 未兑现的承诺
 
-无。全部 FR、ERQ、AC 均有下游认领。
+无。全部 FR、ENQ、AC 均有下游认领。
 
 ### High — 幽灵需求
 
@@ -60,7 +60,7 @@ updated: 2026-07-25
 ## 4. 其他发现
 
 - **孤儿文档**：无。
-- **编号复用**：无。FR/ERQ/AC 编号均连续且未复用。
+- **编号复用**：无。FR/ENQ/AC 编号均连续且未复用。
 - **未闭环 SPEC-SPLIT**：无。`delivery-notes.md` 的 D-1 已闭环（design.md 第 4 节已修正，ER 的 AC-006 已补负向断言）。
 
 ## 5. 建议执行顺序

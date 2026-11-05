@@ -6,13 +6,15 @@ SDD Agent Kit docs are English by default. A Chinese copy, when it exists, uses 
 
 | Document | English | 中文 |
 |----------|---------|------|
+| Quickstart (5 minutes) | [quickstart.md](./quickstart.md) | [quickstart_cn.md](./quickstart_cn.md) |
 | Kit overview | [sdd-kit-overview.md](./sdd-kit-overview.md) | [sdd-kit-overview_cn.md](./sdd-kit-overview_cn.md) |
-| Usage guide (Cursor / CodeBuddy) | [sdd-kit-usage-guide.md](./sdd-kit-usage-guide.md) | [sdd-kit-usage-guide_cn.md](./sdd-kit-usage-guide_cn.md) |
+| Usage guide (Cursor / CodeBuddy / Claude Code / Copilot) | [sdd-kit-usage-guide.md](./sdd-kit-usage-guide.md) | [sdd-kit-usage-guide_cn.md](./sdd-kit-usage-guide_cn.md) |
 | Agent standing instructions | [../agent/STANDING.md](../agent/STANDING.md) | [../agent/STANDING_cn.md](../agent/STANDING_cn.md) |
 | Skill authoring | [skill-authoring-guide.md](./skill-authoring-guide.md) | [skill-authoring-guide_cn.md](./skill-authoring-guide_cn.md) |
 | Sample walkthrough | [sample-walkthrough.md](./sample-walkthrough.md) | [sample-walkthrough_cn.md](./sample-walkthrough_cn.md) |
 | Method review | [method-review.md](./method-review.md) | [method-review_cn.md](./method-review_cn.md) |
 | Evolution notes | [evolution-notes.md](./evolution-notes.md) | [evolution-notes_cn.md](./evolution-notes_cn.md) |
+| SDD frameworks comparison (中文) | — | [sdd-frameworks-comparison.md](./sdd-frameworks-comparison.md) |
 
 ## Suggested reading order
 

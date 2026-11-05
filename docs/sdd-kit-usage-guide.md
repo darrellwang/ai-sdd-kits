@@ -1,8 +1,8 @@
 # SDD Agent Kit usage guide
 
-> For practitioners using this kit in **Cursor** and **CodeBuddy**: how to install the 12 skills, bootstrap a new project, and continue Spec-Driven Development on an existing codebase.
+> For practitioners using this kit in **Cursor**, **CodeBuddy**, **Claude Code** and **GitHub Copilot**: how to install the 12 skills, bootstrap a new project, and continue Spec-Driven Development on an existing codebase.
 >
-> Related: [Kit overview](./sdd-kit-overview.md) · [Sample walkthrough](./sample-walkthrough.md)
+> Related: [Quickstart](./quickstart.md) · [Kit overview](./sdd-kit-overview.md) · [Sample walkthrough](./sample-walkthrough.md)
 >
 > 中文：[中文](./sdd-kit-usage-guide_cn.md)
 
@@ -23,64 +23,74 @@
 1. **After a spec is `ready`, do not edit behavior in place** — use `sdd-revise`.
 2. **Coverage thresholds live only in `specs/acceptance-gates.md`**; the deviation ledger lives only in the story `delivery-notes.md`.
 
-## 2. Installing skills (Cursor / CodeBuddy)
+## 2. Installing skills
 
-This kit is brand-agnostic: copy each `skills/<name>/` directory into the IDE’s expected path. Both IDEs support project-level and user-level installs.
+This kit is brand-agnostic: copy each `skills/<name>/` directory into the IDE’s expected path. Every supported IDE has project-level and user-level installs.
+
+### 2.0 One command: install or upgrade (recommended)
+
+`scripts/install.py` (Python 3.8+, stdlib only) copies the twelve skills into each IDE's directory and writes the standing instructions. **Re-run it to upgrade:** kit skills (`sdd-*`) are replaced, your own skills are not touched, and the standing instructions sit in one managed block that is rewritten in place.
+
+```bash
+# In the product repo root; KIT_ROOT points at ai-sdd-kits (on Windows: python)
+python3 "$KIT_ROOT/scripts/install.py" . --ide cursor             # cursor | codebuddy | claude | copilot; repeat --ide
+python3 "$KIT_ROOT/scripts/install.py" . --ide claude --lang cn   # Chinese standing instructions
+python3 "$KIT_ROOT/scripts/install.py" . --ide cursor --dry-run   # print the plan, write nothing
+python3 "$KIT_ROOT/scripts/install.py" --ide claude --user        # user-level skills only
+```
+
+| `--ide` | Skills | Standing instructions |
+|---------|--------|-----------------------|
+| `cursor` | `.cursor/skills/` | `AGENTS.md` block (removes the old duplicate `.cursor/rules/sdd-agent-kit.mdc`) |
+| `codebuddy` | `.codebuddy/skills/` | `AGENTS.md` block |
+| `claude` | `.claude/skills/` | `AGENTS.md` block + `@AGENTS.md` line in `CLAUDE.md` |
+| `copilot` | `.github/skills/` | `AGENTS.md` block |
+
+**`AGENTS.md` is the single source**, so no tool reads the rules twice: Cursor, CodeBuddy and Copilot read `AGENTS.md` directly; Claude Code reads `CLAUDE.md`, which imports it. Existing `AGENTS.md` / `CLAUDE.md` content is kept and the kit block is added once. Upgrading from an older manual install converts a plain copy of `STANDING.md` into the managed block and removes the old Cursor rule. §2.2–§2.2.1 are the manual equivalent.
 
 ### 2.1 Path map
 
-| Scope | Cursor | CodeBuddy |
-|-------|--------|-----------|
-| Project (recommended, shared via git) | `<repo>/.cursor/skills/<name>/` | `<repo>/.codebuddy/skills/<name>/` |
-| User (all local projects) | `~/.cursor/skills/<name>/` | `~/.codebuddy/skills/<name>/` |
-| **Do not write** | `~/.cursor/skills-cursor/` (Cursor built-ins) | — |
+| Scope | Cursor | CodeBuddy | Claude Code | GitHub Copilot |
+|-------|--------|-----------|-------------|----------------|
+| Project (recommended, shared via git) | `<repo>/.cursor/skills/<name>/` | `<repo>/.codebuddy/skills/<name>/` | `<repo>/.claude/skills/<name>/` | `<repo>/.github/skills/<name>/` |
+| User (all local projects) | `~/.cursor/skills/<name>/` | `~/.codebuddy/skills/<name>/` | `~/.claude/skills/<name>/` | `~/.copilot/skills/<name>/` |
+| **Do not write** | `~/.cursor/skills-cursor/` (Cursor built-ins) | — | — | — |
 
 On name collision, **project-level overrides user-level**.
 
-### 2.2 Install all 12 skills
+### 2.2 Manual install: skills
 
-From this repository root (pick one IDE, or install both):
+Prefer §2.0. If you cannot run Python, copy by hand from the product repo root. Set `DEST` to the IDE's skills directory from §2.1:
 
 ```bash
-# repo root = ai-sdd-kits/
-KIT_ROOT="$(pwd)"
-
-# ---- Cursor (project) ----
-mkdir -p .cursor/skills
-for s in sdd-clarify sdd-biz sdd-heal \
-         sdd-check sdd-revise sdd-derive sdd-build \
-         sdd-slice sdd-audit sdd-init sdd-score sdd-prio; do
-  rm -rf ".cursor/skills/$s"
-  cp -a "$KIT_ROOT/skills/$s" ".cursor/skills/$s"
+KIT_ROOT=/path/to/ai-sdd-kits
+DEST=.cursor/skills          # .codebuddy/skills | .claude/skills | .github/skills
+mkdir -p "$DEST"
+for d in "$KIT_ROOT"/skills/sdd-*/; do
+  s=$(basename "$d")
+  rm -rf "$DEST/$s" && cp -a "$d" "$DEST/$s"
 done
-
-# ---- CodeBuddy (project) ----
-mkdir -p .codebuddy/skills
-for s in sdd-clarify sdd-biz sdd-heal \
-         sdd-check sdd-revise sdd-derive sdd-build \
-         sdd-slice sdd-audit sdd-init sdd-score sdd-prio; do
-  rm -rf ".codebuddy/skills/$s"
-  cp -a "$KIT_ROOT/skills/$s" ".codebuddy/skills/$s"
-done
+find "$DEST" -name "__pycache__" -prune -exec rm -rf {} +   # never ship caches
 ```
 
-For user-level install, change the target to `~/.cursor/skills` or `~/.codebuddy/skills`.
+For user-level install, set `DEST` to the user path from §2.1.
 
 ### 2.2.1 Install Agent standing instructions
 
-Skills teach single steps; standing instructions choose default Workflows and hard stops. Install both.
+Skills teach single steps; standing instructions choose default Workflows and hard stops. Install both, **in one place only**:
 
 ```bash
 # In the product repo root; KIT_ROOT points at ai-sdd-kits
 cp "$KIT_ROOT/agent/STANDING.md" ./AGENTS.md   # Chinese: agent/STANDING_cn.md
-
-mkdir -p .cursor/rules
-cp "$KIT_ROOT/agent/cursor/sdd-agent-kit.mdc" .cursor/rules/sdd-agent-kit.mdc
+# Claude Code only: make CLAUDE.md import it
+grep -qx '@AGENTS.md' CLAUDE.md 2>/dev/null || echo '@AGENTS.md' >> CLAUDE.md
 ```
 
-CodeBuddy: paste standing points into project rules/memory, or keep root `AGENTS.md`.
+If `AGENTS.md` already holds your own rules, paste the kit text into it instead of overwriting, or let §2.0 manage a block for you.
 
-> **Using the kit in another product repo:** copy `skills/` into `.cursor/skills/` / `.codebuddy/skills/`, install `agent/` as above, or `cp -a` from an absolute path. Ship `validate-specs.py` with `sdd-check`, or point CI at the kit path.
+`agent/cursor/sdd-agent-kit.mdc` is an **alternative** for Cursor repos that do not want an `AGENTS.md`. Use it *instead of* `AGENTS.md`, never with it: Cursor reads both, and the rules would load twice.
+
+> **CI:** `validate-specs.py` ships inside `sdd-check/scripts/`; point CI at the installed copy or at the kit path.
 
 ### 2.3 CodeBuddy extras
 
@@ -107,9 +117,25 @@ If missing:
 
 | Commit | Usually skip |
 |--------|----------------|
-| `.cursor/skills/`, `.codebuddy/skills/` (shared method) | `specs/setup_state.json` (local resume; team choice) |
-| `AGENTS.md`, `.cursor/rules/sdd-agent-kit.mdc` | User-level `~/.cursor/skills`, `~/.codebuddy/skills` |
+| The IDE skill dir(s) from §2.1 (shared method) | `specs/setup_state.json` (local resume; team choice) |
+| `AGENTS.md` (and `CLAUDE.md` for Claude Code) | User-level skill dirs (`~/.cursor/skills`, …) |
 | Entire `specs/` (specs as code) | |
+
+### 2.6 Claude Code and GitHub Copilot
+
+The skills are standard Agent Skills (`SKILL.md` with `name` + `description`), so both tools load them unchanged.
+
+**Claude Code**
+
+- Plugin (skills only): `/plugin install ai-sdd-kits --marketplace darrellwang/ai-sdd-kits` (Claude Code 2.1.275+). Older versions: `/plugin marketplace add darrellwang/ai-sdd-kits`, then `/plugin install ai-sdd-kits@ai-sdd-kits`. Plugin skills are namespaced, e.g. `/ai-sdd-kits:sdd-init`.
+- A plugin does not carry standing instructions. Also run `install.py --ide claude` in the product repo, or add the `AGENTS.md` block and an `@AGENTS.md` line in `CLAUDE.md` yourself. Claude Code reads `AGENTS.md` by itself only when the repo has no `CLAUDE.md`.
+- Without the plugin, `install.py --ide claude` installs the skills to `.claude/skills/` as well.
+
+**GitHub Copilot (VS Code / Visual Studio)**
+
+- `install.py --ide copilot` → `.github/skills/` + standing instructions in `AGENTS.md`, which Copilot reads directly. Existing `.github/copilot-instructions.md` is left alone; do not paste the kit rules there as well.
+- Copilot also discovers `.claude/skills/` and `.agents/skills/`, so a team using both tools can share one copy.
+- VS Code: if the skills don't show up, enable **Chat: Use Agent Skills** (`chat.agent.skills`) and use agent mode.
 
 ## 3. Scenario A: New project (empty-repo)
 
@@ -137,7 +163,7 @@ Run sdd-init
 
 1. Confirm **empty-repo**.
 2. Answer one question at a time: problem, users, features, out of scope, success; naming/copy; constitution (prefer 3–7 clauses); stack; quality gates.
-3. **Confirm before each write** (C9).
+3. **Confirm before each write** (CV6).
 4. Resume anytime with `Run sdd-init` via `setup_state.json`.
 
 **Done when** this skeleton exists:
@@ -363,7 +389,10 @@ Phases: **PROPOSE** (approve) → **IMPLEMENT** (story/TDD/review) → **ARCHIVE
 
 | Change type | Route |
 |-------------|-------|
-| Behavior / add-remove FR·ERQ·AC | `sdd-revise` |
+| Behavior / add-remove FR·ENQ·AC | `sdd-revise` |
+| Bug fix: code contradicts an existing AC, or an obvious defect where the spec is silent | Fast lane, no new slice: list the ACs that must stay unchanged, then fix + regression test; for a `done` story, record the test and the unchanged ACs in its `delivery-notes.md` §4 (see `sdd-build`) |
+| A "fix" that needs a decision on what the behavior should be | `sdd-revise` |
+| Small feature inside one `ready` ER (≤ 3 ACs, no BR / non-negotiable / gate / stack change, one story) | `sdd-revise` quick mode (`Quick change: ...`): one approval for proposal + delta + compact story |
 | Typos, format, add tests (same behavior) | Edit directly |
 | Structure, IDs, clarification (same behavior) | `sdd-heal` |
 
@@ -382,7 +411,7 @@ Phases: **PROPOSE** (approve) → **IMPLEMENT** (story/TDD/review) → **ARCHIVE
 | `sdd-build` | `Run sdd-build for <id>` | Code + `delivery-notes.md` | TDD delivery |
 | `sdd-audit` | `Run sdd-audit` | `audit-report.md` | Pre-merge review |
 | `sdd-check` | `Run sdd-check` | `integrity-report.md` | Consistency / CI |
-| `sdd-revise` | `Run sdd-revise` | `changes/CH-*/` | Published-spec evolution |
+| `sdd-revise` | `Run sdd-revise` / `Quick change: ...` | `changes/CH-*/` | Published-spec evolution; quick mode for small features |
 
 ## 7. Cursor vs CodeBuddy (practical)
 
@@ -391,7 +420,7 @@ Phases: **PROPOSE** (approve) → **IMPLEMENT** (story/TDD/review) → **ARCHIVE
 | Skill dir | `.cursor/skills/` | `.codebuddy/skills/` |
 | Discovery | Description match; name the skill in chat | Same; plus `/skills`, install command |
 | Workflow | Agent chat; paste trigger + paths at session start | Same; project skills win on collision |
-| Agent standing instructions | Install `agent/cursor/sdd-agent-kit.mdc` or root `AGENTS.md` | Project rules/memory or root `AGENTS.md` (`agent/STANDING.md`) |
+| Agent standing instructions | Root `AGENTS.md` (or, instead of it, `agent/cursor/sdd-agent-kit.mdc`) | Project rules/memory or root `AGENTS.md` (`agent/STANDING.md`) |
 | Scripts | Run `validate-specs.py` in terminal or via agent | Same; skill `scripts/` are relative to the skill dir |
 
 **Session opener template (both):**
@@ -416,11 +445,11 @@ Not recommended — item-level coverage and `sdd-check` break down. Spikes OK lo
 **existing-codebase already has many tests?**  
 Map them to `[AC-NNN]` in the AC table; add only gaps. Do not delete good tests just to force a theatrical Red.
 
-**`sdd-heal` missing?**  
-Renamed to `sdd-heal` in v2 — reinstall.
+**A skill from an older kit version is not found?**  
+Skills were renamed in v2 — see the rename map in [evolution notes](./evolution-notes.md), then reinstall with `scripts/install.py`.
 
 **Install only a subset?**  
-Minimum loop: setup + sdd-biz + sdd-score + er-generate + new-story + implement + review. Strongly add `sdd-check`; add `sdd-revise` for iteration.
+Minimum loop: `sdd-init` + `sdd-biz` + `sdd-score` + `sdd-derive` + `sdd-slice` + `sdd-build` + `sdd-audit`. Strongly add `sdd-check`; add `sdd-revise` for iteration.
 
 ## 9. Practice on the sample
 

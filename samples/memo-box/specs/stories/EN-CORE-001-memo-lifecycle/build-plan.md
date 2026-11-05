@@ -12,6 +12,7 @@ updated: 2026-07-25
 > 方法论：TDD（Red → Green → Refactor）。
 > 任务状态标记：`[ ]` 未开始 / `[~]` 进行中 / `[x]` 完成 / `[+]` 收敛循环追加。
 > 并行标记：`[P]` 表示与同 Phase 内其他 `[P]` Task 无文件冲突。
+> `depends-on`（可选，逐 Task）：`Task 1.1, Task 1.3` 或 `none`。不写时，Task 等本 Phase 内排在它前面的所有 Task。用 `validate-specs.py --waves build-plan.md` 查看执行波次。本样例所有 Task 都有文件或数据依赖，按默认顺序执行，因此没有写 `depends-on`。
 > 覆盖率门槛：见 `specs/acceptance-gates.md`。
 
 ## Phase 1: 领域模型与持久层
@@ -90,7 +91,7 @@ updated: 2026-07-25
 | 1 | AC-006 的断言只覆盖"输出含引导语"，未断言"不含表头"，无法证明表头问题已修复 | `[+]` Task 3.2 | 已补齐断言 |
 | 2 | 无缺口 | — | 收敛 |
 
-### `[+]` Task 3.2: 补齐 AC-006 的负向断言
+### Task 3.2 `[+]`: 补齐 AC-006 的负向断言
 
 - [x] **Red**：在 `TestRun_StatusAllEmpty` 中追加"输出不含 `NAME`"断言（先失败）
 - [x] **Green**：确认空列表提前返回，不进入 tabwriter 分支

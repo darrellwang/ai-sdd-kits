@@ -1,6 +1,6 @@
 # EARS 需求句式指南
 
-EARS（Easy Approach to Requirements Syntax）用五种固定句式约束自然语言需求，消除"系统应尽量……"这类不可判定的表述。本套件把 EARS 用作 **ERQ 条目的陈述规范**，Gherkin 仍然是验收标准的唯一格式——两者分工：EARS 说"系统必须具备什么行为"，Gherkin 说"怎么判定它真的具备"。
+EARS（Easy Approach to Requirements Syntax）用五种固定句式约束自然语言需求，消除"系统应尽量……"这类不可判定的表述。本套件把 EARS 用作 **ENQ 条目的陈述规范**，Gherkin 仍然是验收标准的唯一格式——两者分工：EARS 说"系统必须具备什么行为"，Gherkin 说"怎么判定它真的具备"。
 
 ## 五种句式
 
@@ -12,7 +12,7 @@ EARS（Easy Approach to Requirements Syntax）用五种固定句式约束自然�
 | 4 | Optional（可选特性） | **Where** `<特性已启用>`, the system shall `<行为>` | 特性开关/配置分支 |
 | 5 | Unwanted（异常处理） | **If** `<异常条件>`, **then** the system shall `<行为>` | 错误与异常路径 |
 
-复杂需求可组合，但**一条 ERQ 只允许一个 shall**。出现两个 shall 说明该条目应拆分。
+复杂需求可组合，但**一条 ENQ 只允许一个 shall**。出现两个 shall 说明该条目应拆分。
 
 ## 中文对照写法
 
@@ -33,11 +33,11 @@ EARS（Easy Approach to Requirements Syntax）用五种固定句式约束自然�
 | 系统应尽量快速响应 | 无触发、无量化、不可判定 | 当用户执行任意子命令时，系统必须在 p95 100ms 内返回。 |
 | 支持任务重启 | 无句式、主语缺失 | 当对已 stopped 的任务执行 start 时，系统必须重置 StartedAt 并清空 StoppedAt。 |
 | 出错时给出友好提示 | "友好"不可证伪 | 如果任务不存在，则系统必须以退出码 1 结束并在 stderr 输出 `memo not found`。 |
-| 系统必须校验输入并记录日志 | 两个 shall 挤在一条 | 拆为两条 ERQ。 |
+| 系统必须校验输入并记录日志 | 两个 shall 挤在一条 | 拆为两条 ENQ。 |
 
 ## 与本套件其他机制的关系
 
-- **ERQ 表格**：`触发/输入` 列对应 When/While/Where/If，`处理`+`输出` 列对应 shall 之后的行为。EARS 句式可写在表格下方作为补充陈述。
+- **ENQ 表格**：`触发/输入` 列对应 When/While/Where/If，`处理`+`输出` 列对应 shall 之后的行为。EARS 句式可写在表格下方作为补充陈述。
 - **Gherkin AC**：每条 EARS 陈述至少对应一个 `[AC-NNN]` 场景。Unwanted 句式（If…then）必须有对应的异常路径场景，这是 rubric A4「场景覆盖度」的判分依据。
 - **sdd-score B3 可证伪性**：EARS 句式天然满足可证伪要求，用它改写能直接提升 B3 得分。
 

@@ -26,7 +26,12 @@
 | 首次建项（1 的路径） | `sdd-init` → `sdd-biz` → `sdd-score` →（`sdd-heal` / `sdd-clarify`）→ 人确认 BR ready → `sdd-derive` → `sdd-slice` → `sdd-build` → `sdd-audit` → `sdd-check` |
 | 已有代码首次引入 | `sdd-init`（只读推断，不擅改业务代码）→ 为关键能力补 BR/ER（对齐现状）→ 按风险 `sdd-slice` → build / audit / check |
 | 迭代演进（N 的路径） | `sdd-check` → `sdd-revise` PROPOSE（人批准）→ slice → build → audit → `sdd-revise` ARCHIVE → `sdd-check` |
+| **快速变更**：在一个 `ready` 的 ER 内加小功能（新增或修改 ≤ 3 个 AC，不动 BR，不涉及不可协商项 / 技术栈 / 门禁，一个 Story） | `sdd-revise` 快速模式：提案 + delta + 精简 Story 一次完成，**只批准一次** → build → audit → ARCHIVE |
 | 只改实现、不改对外行为 | 在当前切片内 `sdd-build`；LOCAL 偏差记 `delivery-notes.md`，不改 ready 正文 |
+| **快速通道 — 修 bug**：代码违背已有 AC | 不开新切片。认领该 AC 的 Story 未完成 → 在该切片内用 `sdd-build` 修；已 `done` → 先列出这次修复必须保持不变的 AC，再修复 + 回归测试，把测试、修复提交和不变 AC 一起补进该 Story `delivery-notes.md` 的收敛检查表（§4）。还没有 Story 认领该 AC → 属于未实现范围 → `sdd-slice` |
+| **快速通道 — 规格未覆盖的明显缺陷**（崩溃、卡死、丢数据、安全漏洞） | 修复 + 回归测试；把规格缺口记为最相关 Story `delivery-notes.md` §6 遗留项中的未完成条目（还没有 Story 时写在提交信息里），由 `sdd-check` 提示后走 `sdd-revise` 补 AC |
+| 需要决定行为「应该是什么」、会让已通过的测试失败、或与 ready 正文矛盾的修复 | 不算修 bug，是行为变更 → `sdd-revise` |
+| **快速通道 — 行为不变**：错别字、格式、注释、只补测试 | 直接改，不走流程 |
 
 可选：`sdd-prio` 不做硬门禁；跳过不扣质量分。
 
@@ -50,8 +55,8 @@
 
 | 目标 | 命令示例 |
 |------|----------|
-| 通用（多工具可读） | `cp agent/STANDING_cn.md AGENTS.md`（放到业务仓库根） |
-| Cursor | `cp agent/cursor/sdd-agent-kit_cn.mdc .cursor/rules/` |
-| CodeBuddy | 将本文件要点写入产品「项目规则 / 记忆」，或同样放置 `AGENTS.md` |
+| 推荐 | `python3 <kit>/scripts/install.py . --ide <cursor\|codebuddy\|claude\|copilot> --lang cn` —— 安装 Skill，并在 `AGENTS.md` 写入受管块；升级时重跑 |
+| 手动 | 把本文件复制到业务仓库根目录，命名为 `AGENTS.md`；Claude Code 还需在 `CLAUDE.md` 中写一行 `@AGENTS.md` |
+| 不想要 `AGENTS.md` 的 Cursor 仓库 | 把 `agent/cursor/sdd-agent-kit_cn.mdc` 放进 `.cursor/rules/` —— **代替** `AGENTS.md`，不要两者都装 |
 
-Skill 仍须安装到 `.cursor/skills/` 或 `.codebuddy/skills/`（见使用指南）。
+规则只放一处：所有支持的工具都会读 `AGENTS.md`，再放一份就会被加载两次。

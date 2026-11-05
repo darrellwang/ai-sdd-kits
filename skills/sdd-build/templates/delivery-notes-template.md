@@ -39,6 +39,8 @@ If there is no drift, write "none".
 |-------|------|--------|
 | AC-001 | `<TestXxx>` | passed |
 
+> A fast-lane bug fix after `done` (see `sdd-build`) adds a row here: the AC, the regression test, the fix commit, and the ACs it must leave unchanged, e.g. `` `TestXxx` (regression, fix `<sha>`; unchanged: AC-002, AC-004) ``.
+
 - Rounds: <N> (tasks added with `[+]`: <N>)
 - Zero gaps: <yes / no, and why>
 
@@ -51,6 +53,7 @@ If there is no drift, write "none".
 ## 6. Leftovers
 
 - [ ] <not finished here; link the follow-up story or ER>
+- [ ] spec gap: <behavior> has no AC (fixed in `<sha>`, test `<TestXxx>`) → `sdd-revise`  ← fast lane only; delete if none
 
 ## 7. Doc sync
 

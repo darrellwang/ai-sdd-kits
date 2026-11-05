@@ -26,7 +26,7 @@ ASK 只处理技术歧义；业务语义歧义属于 `sdd-clarify`，不重复�
 | 非功能规格 | `NFR-001` | `covers`（可选） |
 | Gherkin 场景 | `[AC-001]` | `# covers: ENQ-00X` |
 
-下游 Story 的 `design.md` 通过 **AC9D** 引用本 ER，这是 `sdd-check` 覆盖矩阵的基础。
+下游 Story 的 `design.md` 通过 **AC-ID** 引用本 ER，这是 `sdd-check` 覆盖矩阵的基础。
 
 ## 产出物
 
@@ -37,7 +37,7 @@ specs/eng-req/EN-<domain>-NNN/eng-spec.md
 - ER ID 格式：`EN-<domain>-NNN`（如 `EN-CORE-001`）
 - 验收标准强制使用 Gherkin（Given/When/Then）；复杂条目可用 EARS 句式补充陈述（见 `references/ears-guide.md`）
 - frontmatter 通过 `sourced-from` 建立 BR → ER 追溯
-- 第 9 节「覆盖自检」必须填写：FR 是否全覆盖、ERQ 是否都有 AC 验证
+- 第 9 节「覆盖自检」必须填写：FR 是否全覆盖、ENQ 是否都有 AC 验证
 
 ## 前置条件
 

@@ -1,6 +1,6 @@
 ---
 name: sdd-check
-description: 对 specs/ 全量制品做跨文档一致性体检。当用户要求"Run sdd-check"、"check spec consistency"、"检查规格一致性"、"BR 改了下游有没有跟上"、或在发布前做规格审计时使用。只读操作，先跑确定性校验脚本，再生成 FR↔ERQ↔AC↔Task↔Test 覆盖矩阵，报告未兑现承诺、幽灵需求、断链、状态矛盾四类问题。
+description: 对 specs/ 全量制品做跨文档一致性体检。当用户要求"Run sdd-check"、"check spec consistency"、"检查规格一致性"、"BR 改了下游有没有跟上"、或在发布前做规格审计时使用。只读操作，先跑确定性校验脚本，再生成 FR↔ENQ↔AC↔Task↔Test 覆盖矩阵，报告未兑现承诺、幽灵需求、断链、状态矛盾四类问题。
 ---
 
 # Check spec consistency
@@ -21,7 +21,7 @@ Answer the question `sdd-audit` does not: do the specs still agree with each oth
 python3 scripts/validate-specs.py specs/
 ```
 
-The script checks what a machine can decide: required frontmatter, `status` / `artifact-kind` vocabularies, id shape, resolvable `sourced-from` / `owned-by`, existing `covers` / `verifies` targets, required sections, and leftover placeholders. A `cancelled` parent with a child that is not `cancelled` is `STATUS_CONFLICT` (warning).
+The script checks what a machine can decide: required frontmatter, `status` / `artifact-kind` vocabularies, id shape, resolvable `sourced-from` / `owned-by`, existing `covers` / `verifies` targets, required sections, leftover placeholders, and task dependencies in `build-plan.md` (`depends-on` must name an existing task in the same or an earlier phase, with no cycles: `DEPENDS_BROKEN` / `DEPENDS_LATER_PHASE` / `DEPENDS_CYCLE`). `--waves <build-plan.md>` prints the execution waves that `sdd-build` follows. A `cancelled` parent with a child that is not `cancelled` is `STATUS_CONFLICT` (warning).
 
 Required section headings may be Chinese or English. One of the aliases is enough for each section:
 
@@ -56,7 +56,7 @@ Sources: FR/NFR tables on the BR, ENQ/NFR tables and `[AC-NNN]` scenarios on the
 
 | Class | Meaning | Severity | Typical cause |
 |-------|---------|----------|----------------|
-| Unkept promise | an upstream item has no downstream (FR with no ENQ, ENQ with no AC, AC with no story) | High | a scenario was dropped while slicing |
+| Unkept promise | an upstream item has no downstream (FR with no ENQ, ENQ with no AC, AC with no story, AC whose story names no passing test) | High | a scenario was dropped while slicing, or its test was never written |
 | Ghost requirement | a downstream item has no upstream (`covers` points at a missing FR, an AC is not on the parent ER) | High | a requirement was added during implementation |
 | Broken id | `sourced-from` / `owned-by` / `covers` / `verifies` points at nothing | Critical | an id changed or a file was deleted |
 | Status conflict | a child is more mature than its parent, or the parent is `cancelled` and the child is not | Medium | the status table was not followed |
@@ -66,6 +66,7 @@ Also look for:
 - Orphan files under `specs/` that no chain cites.
 - Reused ids inside one BR, including reuse after deletion.
 - An open `SPEC-SPLIT` in `delivery-notes.md` whose ER was neither updated nor given a change.
+- Open spec-gap items (`- [ ] spec gap: …`) in §6 of any `delivery-notes.md`: behavior fixed through the fast lane that no AC states yet.
 
 ### Step 4: Report `[auto]`
 
@@ -82,6 +83,7 @@ This skill does not edit the specs. It only routes:
 | ER missing items, ids, or trace | `sdd-heal` |
 | an AC needs a new story | `sdd-slice` |
 | upstream behavior must change | `sdd-revise` |
+| an open spec-gap leftover | `sdd-revise` (add the AC), then tick the item |
 | the wording is ambiguous | `sdd-clarify` |
 | a status field is wrong | correct it from the table in `sdd-init` |
 

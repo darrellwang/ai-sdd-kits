@@ -19,5 +19,6 @@ Twelve skills, baseline docs (`project`, `non-negotiables`, `acceptance-gates`, 
 | `br/` / `biz/` / `eng/` / `eng-reqs/` | `biz-req/` / `eng-req/` |
 | `derives-from` / `doc-type` | `sourced-from` / `artifact-kind` |
 | Backflow MINOR/MAJOR | Drift LOCAL/BEHAVIORAL (+ SPEC-SPLIT) |
+| Covenants `C1`…`C9` | `CV1`…`CV7`: C1+C5→CV1, C2→CV2, C3→CV3 (+ proven by tests), C4+C6→CV4, C7→CV5 (+ delta-only changes), C8+C9→CV6, new CV7 (process scales with risk) |
 
 Always re-run the validator after migrating.

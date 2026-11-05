@@ -144,15 +144,8 @@ sdd-init
 mkdir my-memo-box && cd my-memo-box
 git init   # 可选
 
-# 从套件仓库拷贝 Skill + 常驻指令（路径按本机调整）
-KIT_ROOT=/path/to/ai-sdd-kits
-mkdir -p .cursor/skills .cursor/rules
-for s in sdd-clarify sdd-biz sdd-heal sdd-check sdd-revise sdd-derive \
-         sdd-build sdd-slice sdd-audit sdd-init sdd-score sdd-prio; do
-  cp -a "$KIT_ROOT/skills/$s" ".cursor/skills/$s"
-done
-cp "$KIT_ROOT/agent/STANDING_cn.md" ./AGENTS.md
-cp "$KIT_ROOT/agent/cursor/sdd-agent-kit_cn.mdc" .cursor/rules/sdd-agent-kit.mdc
+# 安装 Skill + 常驻指令（路径按本机调整）
+python3 /path/to/ai-sdd-kits/scripts/install.py . --ide cursor --lang cn   # 或 codebuddy / claude / copilot
 ```
 
 用 Cursor / CodeBuddy 打开 `my-memo-box` 作为工作区根。

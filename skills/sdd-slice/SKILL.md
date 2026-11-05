@@ -77,6 +77,7 @@ Write the TDD plan from `templates/build-plan-template.md`:
 - Each task is `Red (failing test first) → Green (smallest implementation) → Refactor`.
 - Each task has **`verifies: AC-NNN`**, matching the AC map in `design.md`.
 - Tasks in the same phase that do not touch the same files are marked **`[P]`**.
+- A task that needs only some earlier tasks says so: `- **depends-on**: Task 1.1` (or `none`). Without it, a task waits for every earlier task in its phase, and a run of `[P]` tasks waits for what came before the run. `depends-on` changes the wait for that one task only and may name tasks in the same or an earlier phase. Check the result with `python3 ../sdd-check/scripts/validate-specs.py --waves <build-plan.md>`.
 - Each task's definition of done is: tests pass, and coverage meets `specs/acceptance-gates.md`. Do not copy threshold numbers into the plan.
 - End each phase with a checkpoint commit.
 
@@ -94,10 +95,18 @@ A new dependency must be checked against the non-negotiables (for example "zero 
 2. Append a row to `specs/slice-registry.md`: `| <story-id> | <slice-kind> | <sourced-from> | draft | <date> |`.
 3. Summarize and point at the next step: `Run sdd-build for <story-id>`.
 
+## Compact form (`sdd-revise` quick mode)
+
+When `sdd-revise` runs in quick mode, the kind, parent ER, and scope come from the quick proposal, and its single approval covers steps 1, 2, 4, and 7. Do not ask them again.
+
+- Step 3 (touchpoints) still runs.
+- `design.md` keeps the required sections (code touchpoints, design decisions, acceptance criteria) and the AC map, each a few lines.
+- `build-plan.md` has one phase.
+
 ## Pitfalls
 
 - Do not skip step 3. A design with no touchpoint scan drifts off the repo. An empty repo still has a directory skeleton to describe.
 - The AC map is mandatory. An acceptance line that maps to no parent AC is either a ghost (delete it) or a parent-ER change (`sdd-revise`).
 - One task is one TDD loop, usually an hour or less. Split anything larger.
-- Mark `[P]` only when the tasks do not edit the same file. A wrong mark overwrites work.
+- Mark `[P]` or add `depends-on` only when tasks that end up in the same wave do not edit the same file. A wrong mark overwrites work.
 - Do not copy coverage numbers into the plan. The only home is `specs/acceptance-gates.md`.

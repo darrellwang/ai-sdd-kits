@@ -1,6 +1,6 @@
 ---
 name: sdd-derive
-description: 从业务需求（BR）派生工程需求（ER）。当用户要求"Derive eng-req from biz-req"、"derive an engineering requirement"、将业务规格转化为可实现的技术规格时使用。支持 ASK（澄清提问）、PLAN（阶段计划）、WRITE（生成完整 ER）三种模式，产出带 ERQ/NFR 条目编号与 [AC-NNN] Gherkin 场景的 specs/eng-req/EN-<domain>-NNN/eng-spec.md，并强制 FR→ERQ→AC 覆盖自检。
+description: 从业务需求（BR）派生工程需求（ER）。当用户要求"Derive eng-req from biz-req"、"derive an engineering requirement"、将业务规格转化为可实现的技术规格时使用。支持 ASK（澄清提问）、PLAN（阶段计划）、WRITE（生成完整 ER）三种模式，产出带 ENQ/NFR 条目编号与 [AC-NNN] Gherkin 场景的 specs/eng-req/EN-<domain>-NNN/eng-spec.md，并强制 FR→ENQ→AC 覆盖自检。
 ---
 
 # Derive an engineering requirement

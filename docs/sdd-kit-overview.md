@@ -16,19 +16,17 @@ SDD Agent Kit keeps the editable truth in-repo (Markdown/YAML) and watches struc
 
 ## Working covenants
 
-Labeled `C1`…`C9` (this kit’s own IDs). Treat breaches as merge blockers.
+Labeled `CV1`…`CV7` (CV = covenant; this kit’s own IDs; the `C1`… headings in the `sdd-score` rubric are scoring dimensions, not covenants). Treat breaches as merge blockers.
 
 | ID | Covenant | How it shows up |
 |----|----------|-----------------|
-| C1 | Repo is the only editable source | No external wiki as master specs |
-| C2 | One authoritative home | Gates only in `acceptance-gates.md`; drift ledger only in `delivery-notes.md` |
-| C3 | Items must be decidable | Gherkin + `[AC-NNN]`; falsifiable requirement sentences |
-| C4 | Trace is computable | `sourced-from` / `owned-by` + `covers` / `verifies` |
-| C5 | Plain-text contracts | Markdown + YAML frontmatter |
-| C6 | Strict seams | Locked templates, checkbox tokens, delta merge rules |
-| C7 | Tiny state machine | `draft` / `in-review` / `ready` / `done` / `cancelled` |
-| C8 | Interaction cost is explicit | Steps tagged `[auto]` or `[gate]` |
-| C9 | Humans decide | Confirm before write; approve behavioral drift and published-spec revisions |
+| CV1 | Specs are plain text in the repo | Markdown + YAML frontmatter under `specs/`; no external wiki or tracker as the master copy |
+| CV2 | One authoritative home | Gates only in `acceptance-gates.md`; drift ledger only in `delivery-notes.md` |
+| CV3 | Items are decidable and proven by tests | Falsifiable requirement sentences; Gherkin + `[AC-NNN]`; every AC is `verifies`-linked to a test |
+| CV4 | Trace is computable; formats are locked | `sourced-from` / `owned-by` + `covers` / `verifies`; locked templates and checkbox tokens; checked by `validate-specs.py` |
+| CV5 | Published specs change only by delta | Status is only `draft` / `in-review` / `ready` / `done` / `cancelled`; from `ready` on, behavior changes go through `sdd-revise` (ADDED / MODIFIED / REMOVED, merged on archive) |
+| CV6 | Humans decide at marked gates | Steps tagged `[auto]` or `[gate]`; confirm before write; approve behavioral drift and published-spec revisions |
+| CV7 | Process scales with risk | Fast lanes for bug fixes and no-behavior changes; the full chain only when behavior is being decided or changed |
 
 ## Asset model
 
@@ -47,14 +45,14 @@ Standing rules choose Workflows and hard stops every session; they do **not** re
 | File | Role |
 |------|------|
 | `agent/STANDING.md` | Canonical English text; copy to product-repo `AGENTS.md` |
-| `agent/cursor/sdd-agent-kit.mdc` | Cursor `alwaysApply` rule |
+| `agent/cursor/sdd-agent-kit.mdc` | Cursor `alwaysApply` rule — alternative to `AGENTS.md`, not in addition |
 | `agent/STANDING_cn.md` | Chinese text |
 
 ```bash
-cp agent/STANDING.md /path/to/app/AGENTS.md
-mkdir -p /path/to/app/.cursor/rules
-cp agent/cursor/sdd-agent-kit.mdc /path/to/app/.cursor/rules/
+python3 scripts/install.py /path/to/app --ide cursor   # cursor | codebuddy | claude | copilot
 ```
+
+It writes the standing instructions into one managed block in `AGENTS.md` (the single source every supported tool reads). The Cursor rule is an alternative for repos without `AGENTS.md` — use one or the other, never both.
 
 ## Twelve skills
 
@@ -183,12 +181,11 @@ python3 skills/sdd-check/scripts/validate-specs.py specs/
 ## Install
 
 ```bash
-cp -r skills/<name> .cursor/skills/      # Cursor
-cp -r skills/<name> .codebuddy/skills/  # CodeBuddy
-
-cp agent/STANDING.md ./AGENTS.md          # Chinese: agent/STANDING_cn.md
-mkdir -p .cursor/rules && cp agent/cursor/sdd-agent-kit.mdc .cursor/rules/
+# from the product repo root; re-run to upgrade
+python3 /path/to/ai-sdd-kits/scripts/install.py . --ide cursor   # cursor | codebuddy | claude | copilot; --lang cn
 ```
+
+Claude Code can also take the skills as a plugin: `/plugin install ai-sdd-kits --marketplace darrellwang/ai-sdd-kits`.
 
 See [usage guide](./sdd-kit-usage-guide.md) and sample `samples/memo-box`.
 

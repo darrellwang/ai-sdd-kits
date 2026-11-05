@@ -2,7 +2,9 @@
 
 > 中文：[中文](./README_cn.md)
 
-Spec-driven development (SDD) agent kit for Cursor / CodeBuddy. Docs are English by default. A Chinese copy uses `_cn` before the extension.
+Spec-driven development (SDD) agent kit for Cursor / CodeBuddy / Claude Code / GitHub Copilot. Docs are English by default. A Chinese copy uses `_cn` before the extension.
+
+New here? Read the [5-minute quickstart](docs/quickstart.md).
 
 ## Contents
 
@@ -10,23 +12,25 @@ Spec-driven development (SDD) agent kit for Cursor / CodeBuddy. Docs are English
 |------|------------|
 | `skills/` | 12 installable skills (all prefixed `sdd-`) |
 | `agent/` | Standing instructions (`STANDING.md`, Chinese `STANDING_cn.md`, plus a Cursor rule) |
+| `scripts/` | `install.py`: install or upgrade the kit in a product repo |
+| `.claude-plugin/` | Claude Code plugin and marketplace manifests |
 | `samples/memo-box/` | Traceable local memo-inbox CLI sample (Go) |
 | `docs/` | Docs. English by default; Chinese files end in `_cn` |
 
 ## Quick start
 
 ```bash
-KIT=/path/to/ai-sdd-kits
-
-# Skills (Cursor; CodeBuddy uses .codebuddy/skills)
-mkdir -p .cursor/skills
-cp -a "$KIT/skills/"* .cursor/skills/
-
-# Standing instructions
-cp "$KIT/agent/STANDING.md" ./AGENTS.md
-mkdir -p .cursor/rules
-cp "$KIT/agent/cursor/sdd-agent-kit.mdc" .cursor/rules/
+# In the product repo root (on Windows: python)
+python3 /path/to/ai-sdd-kits/scripts/install.py . --ide cursor   # cursor | codebuddy | claude | copilot; repeat --ide
 ```
+
+Re-run the same command to upgrade. Claude Code users can also install the skills as a plugin:
+
+```
+/plugin install ai-sdd-kits --marketplace darrellwang/ai-sdd-kits
+```
+
+The plugin carries skills only; run `install.py --ide claude` for the standing instructions.
 
 In the agent chat:
 
@@ -42,6 +46,7 @@ Full steps: [docs/sdd-kit-usage-guide.md](docs/sdd-kit-usage-guide.md).
 python3 skills/sdd-check/scripts/validate-specs.py samples/memo-box/specs
 python3 skills/sdd-check/scripts/test_validate_specs.py
 python3 skills/sdd-check/scripts/check-doc-pairs.py
+python3 scripts/test_install.py
 cd samples/memo-box && go test ./... -cover
 ```
 

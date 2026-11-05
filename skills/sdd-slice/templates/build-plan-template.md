@@ -12,6 +12,7 @@ updated: <YYYY-MM-DD>
 > Method: TDD (Red → Green → Refactor).
 > Task marks: `[ ]` not started / `[~]` in progress / `[x]` done / `[+]` added by the convergence loop.
 > `[P]` means this task does not touch the same files as other `[P]` tasks in the same phase, so they may run in parallel.
+> `depends-on` (optional, per task): `Task 1.1, Task 1.3` or `none`. Without it, a task waits for every earlier task in its phase. See the waves with `validate-specs.py --waves build-plan.md`.
 > Coverage thresholds: `specs/acceptance-gates.md`. Do not copy the numbers into this file.
 
 ## Phase 1: <phase name>

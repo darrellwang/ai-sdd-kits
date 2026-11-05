@@ -6,13 +6,15 @@ SDD Agent Kit 文档默认是英文。有中文版时，文件名在扩展名前
 
 | 文档 | English | 中文 |
 |------|---------|------|
+| 快速上手（5 分钟） | [quickstart.md](./quickstart.md) | [quickstart_cn.md](./quickstart_cn.md) |
 | 套件总览 | [sdd-kit-overview.md](./sdd-kit-overview.md) | [sdd-kit-overview_cn.md](./sdd-kit-overview_cn.md) |
-| 使用指南（Cursor / CodeBuddy） | [sdd-kit-usage-guide.md](./sdd-kit-usage-guide.md) | [sdd-kit-usage-guide_cn.md](./sdd-kit-usage-guide_cn.md) |
+| 使用指南（Cursor / CodeBuddy / Claude Code / Copilot） | [sdd-kit-usage-guide.md](./sdd-kit-usage-guide.md) | [sdd-kit-usage-guide_cn.md](./sdd-kit-usage-guide_cn.md) |
 | Agent 常驻指令 | [../agent/STANDING.md](../agent/STANDING.md) | [../agent/STANDING_cn.md](../agent/STANDING_cn.md) |
 | Skill 编写规范 | [skill-authoring-guide.md](./skill-authoring-guide.md) | [skill-authoring-guide_cn.md](./skill-authoring-guide_cn.md) |
 | 样例演练 | [sample-walkthrough.md](./sample-walkthrough.md) | [sample-walkthrough_cn.md](./sample-walkthrough_cn.md) |
 | 方法取舍说明 | [method-review.md](./method-review.md) | [method-review_cn.md](./method-review_cn.md) |
 | 演进笔记 | [evolution-notes.md](./evolution-notes.md) | [evolution-notes_cn.md](./evolution-notes_cn.md) |
+| SDD 框架对比（仅中文） | — | [sdd-frameworks-comparison.md](./sdd-frameworks-comparison.md) |
 
 ## 建议阅读顺序
 

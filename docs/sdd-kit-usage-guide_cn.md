@@ -1,8 +1,8 @@
 # SDD Agent Kit 使用指南
 
-> 面向在 **Cursor** 与 **CodeBuddy** 中使用本套件的实践者：如何安装 12 个 Skill、从零新建项目、以及在已有代码库上继续走规格驱动开发。
+> 面向在 **Cursor**、**CodeBuddy**、**Claude Code** 与 **GitHub Copilot** 中使用本套件的实践者：如何安装 12 个 Skill、从零新建项目、以及在已有代码库上继续走规格驱动开发。
 >
-> 配套阅读：[套件总览](./sdd-kit-overview_cn.md) · [样例演练](./sample-walkthrough_cn.md)
+> 配套阅读：[快速上手](./quickstart_cn.md) · [套件总览](./sdd-kit-overview_cn.md) · [样例演练](./sample-walkthrough_cn.md)
 >
 > English：[English](./sdd-kit-usage-guide.md)
 
@@ -23,65 +23,76 @@
 1. **规格进入 `ready` 之后，行为变更禁止就地改正文**——走 `sdd-revise`。
 2. **覆盖率门槛只改 `specs/acceptance-gates.md` 一处**；偏差账本只写在 Story 的 `delivery-notes.md`。
 
-## 2. 安装 Skill（Cursor / CodeBuddy）
+## 2. 安装 Skill
 
-本套件无品牌绑定：把 `skills/<name>/` 整目录复制到 IDE 约定路径即可。两边都支持「项目级」与「用户级」。
+本套件无品牌绑定：把 `skills/<name>/` 整目录复制到 IDE 约定路径即可。各 IDE 都支持「项目级」与「用户级」。
+
+### 2.0 一条命令安装 / 升级（推荐）
+
+`scripts/install.py`（Python 3.8+，仅标准库）把 12 个 Skill 复制到各 IDE 的目录，并写入 Agent 常驻指令。**升级就是重跑一次：** 套件自带的 `sdd-*` Skill 整目录替换，你自己的 Skill 不动；常驻指令放在一个受管块里，原地改写。
+
+```bash
+# 在业务仓库根目录；KIT_ROOT 指向 ai-sdd-kits（Windows 用 python）
+python3 "$KIT_ROOT/scripts/install.py" . --ide cursor             # cursor | codebuddy | claude | copilot；可重复 --ide
+python3 "$KIT_ROOT/scripts/install.py" . --ide claude --lang cn   # 中文常驻指令
+python3 "$KIT_ROOT/scripts/install.py" . --ide cursor --dry-run   # 只打印计划，不写文件
+python3 "$KIT_ROOT/scripts/install.py" --ide claude --user        # 只装用户级 Skill
+```
+
+| `--ide` | Skill 位置 | 常驻指令 |
+|---------|------------|----------|
+| `cursor` | `.cursor/skills/` | `AGENTS.md` 受管块（并删除旧的重复规则 `.cursor/rules/sdd-agent-kit.mdc`） |
+| `codebuddy` | `.codebuddy/skills/` | `AGENTS.md` 受管块 |
+| `claude` | `.claude/skills/` | `AGENTS.md` 受管块 + `CLAUDE.md` 中一行 `@AGENTS.md` |
+| `copilot` | `.github/skills/` | `AGENTS.md` 受管块 |
+
+**`AGENTS.md` 是唯一来源**，任何工具都不会重复读取：Cursor、CodeBuddy、Copilot 直接读 `AGENTS.md`；Claude Code 读 `CLAUDE.md`，由它导入 `AGENTS.md`。已有的 `AGENTS.md` / `CLAUDE.md` 内容会保留，套件块只加一次。从旧版手动安装升级时，整份复制的 `STANDING.md` 会转换成受管块，旧的 Cursor 规则会被删除。§2.2–§2.2.1 是等价的手动做法。
 
 ### 2.1 路径对照
 
-| 范围 | Cursor | CodeBuddy |
-|------|--------|-----------|
-| 项目级（推荐，随仓库共享） | `<repo>/.cursor/skills/<name>/` | `<repo>/.codebuddy/skills/<name>/` |
-| 用户级（本机所有项目） | `~/.cursor/skills/<name>/` | `~/.codebuddy/skills/<name>/` |
-| **不要写入** | `~/.cursor/skills-cursor/`（Cursor 内置保留） | — |
+| 范围 | Cursor | CodeBuddy | Claude Code | GitHub Copilot |
+|------|--------|-----------|-------------|----------------|
+| 项目级（推荐，随仓库共享） | `<repo>/.cursor/skills/<name>/` | `<repo>/.codebuddy/skills/<name>/` | `<repo>/.claude/skills/<name>/` | `<repo>/.github/skills/<name>/` |
+| 用户级（本机所有项目） | `~/.cursor/skills/<name>/` | `~/.codebuddy/skills/<name>/` | `~/.claude/skills/<name>/` | `~/.copilot/skills/<name>/` |
+| **不要写入** | `~/.cursor/skills-cursor/`（Cursor 内置保留） | — | — | — |
 
 优先级：同名 Skill 时，**项目级覆盖用户级**。
 
-### 2.2 一键安装全部 12 个 Skill
+### 2.2 手动安装：Skill
 
-在本仓库根目录执行（按你用的 IDE 二选一，或两边都装）：
+优先用 §2.0。无法运行 Python 时，在业务仓库根目录手动复制；`DEST` 取 §2.1 中对应 IDE 的 Skill 目录：
 
 ```bash
-# 仓库根 = ai-sdd-kits/
-KIT_ROOT="$(pwd)"
-
-# ---- Cursor：项目级 ----
-mkdir -p .cursor/skills
-for s in sdd-clarify sdd-biz sdd-heal \
-         sdd-check sdd-revise sdd-derive sdd-build \
-         sdd-slice sdd-audit sdd-init sdd-score sdd-prio; do
-  rm -rf ".cursor/skills/$s"
-  cp -a "$KIT_ROOT/skills/$s" ".cursor/skills/$s"
+KIT_ROOT=/path/to/ai-sdd-kits
+DEST=.cursor/skills          # .codebuddy/skills | .claude/skills | .github/skills
+mkdir -p "$DEST"
+for d in "$KIT_ROOT"/skills/sdd-*/; do
+  s=$(basename "$d")
+  rm -rf "$DEST/$s" && cp -a "$d" "$DEST/$s"
 done
-
-# ---- CodeBuddy：项目级 ----
-mkdir -p .codebuddy/skills
-for s in sdd-clarify sdd-biz sdd-heal \
-         sdd-check sdd-revise sdd-derive sdd-build \
-         sdd-slice sdd-audit sdd-init sdd-score sdd-prio; do
-  rm -rf ".codebuddy/skills/$s"
-  cp -a "$KIT_ROOT/skills/$s" ".codebuddy/skills/$s"
-done
+find "$DEST" -name "__pycache__" -prune -exec rm -rf {} +   # 不要分发缓存
 ```
 
-用户级安装：把目标改成 `~/.cursor/skills` 或 `~/.codebuddy/skills` 即可。
+用户级安装：把 `DEST` 改成 §2.1 中的用户级路径。
 
 ### 2.2.1 安装 Agent 常驻指令
 
 Skill 管「单步怎么做」；常驻指令管「默认走哪条 Workflow、哪些事必须停手」。两者都要装。
 
+**只放一处：**
+
 ```bash
 # 在业务仓库根目录；KIT_ROOT 指向 ai-sdd-kits
 cp "$KIT_ROOT/agent/STANDING_cn.md" ./AGENTS.md
-
-# Cursor：项目级 alwaysApply 规则
-mkdir -p .cursor/rules
-cp "$KIT_ROOT/agent/cursor/sdd-agent-kit_cn.mdc" .cursor/rules/sdd-agent-kit.mdc
+# 仅 Claude Code：让 CLAUDE.md 导入它
+grep -qx '@AGENTS.md' CLAUDE.md 2>/dev/null || echo '@AGENTS.md' >> CLAUDE.md
 ```
 
-CodeBuddy：将 `agent/STANDING_cn.md` 要点写入项目规则/记忆，或同样保留根目录 `AGENTS.md`。
+如果 `AGENTS.md` 里已有你自己的规则，把套件正文粘进去而不是覆盖，或者用 §2.0 自动管理一个受管块。
 
-> **给其他业务仓库用本套件**：把 `ai-sdd-kits/skills/` 拷进该仓库的 `.cursor/skills/` / `.codebuddy/skills/`，并按上表安装 `agent/`；或先把套件 clone 到本机再用绝对路径 `cp -a`。`validate-specs.py` 可随 `sdd-check` 一起拷贝；也可在 CI 里引用套件仓库路径。
+`agent/cursor/sdd-agent-kit_cn.mdc` 是给不想要 `AGENTS.md` 的 Cursor 仓库的**替代方案**。只能二选一，不要同时装：Cursor 两个都会读，规则会被加载两次。
+
+> **CI：** `validate-specs.py` 随 `sdd-check/scripts/` 一起安装；CI 可以引用安装后的副本或套件仓库路径。
 
 ### 2.3 CodeBuddy 额外方式
 
@@ -108,9 +119,25 @@ CodeBuddy：将 `agent/STANDING_cn.md` 要点写入项目规则/记忆，或同�
 
 | 纳入版本库 | 通常不纳入 |
 |------------|------------|
-| `.cursor/skills/`、`.codebuddy/skills/`（团队统一方法论） | `specs/setup_state.json`（可本地断点，提交与否按团队约定） |
-| `AGENTS.md`、`.cursor/rules/sdd-agent-kit.mdc`（Agent 常驻指令） | IDE 用户级 `~/.cursor/skills`、`~/.codebuddy/skills` |
+| §2.1 中各 IDE 的 Skill 目录（团队统一方法论） | `specs/setup_state.json`（可本地断点，提交与否按团队约定） |
+| `AGENTS.md`（Claude Code 还有 `CLAUDE.md`）（Agent 常驻指令） | 用户级 Skill 目录（`~/.cursor/skills` 等） |
 | 整个 `specs/`（规格即代码） | |
+
+### 2.6 Claude Code 与 GitHub Copilot
+
+这些 Skill 是标准的 Agent Skill（`SKILL.md` 带 `name` + `description`），两者都能直接加载，无需改动。
+
+**Claude Code**
+
+- 插件（只含 Skill）：`/plugin install ai-sdd-kits --marketplace darrellwang/ai-sdd-kits`（Claude Code 2.1.275+）。旧版本：先 `/plugin marketplace add darrellwang/ai-sdd-kits`，再 `/plugin install ai-sdd-kits@ai-sdd-kits`。插件 Skill 带命名空间，例如 `/ai-sdd-kits:sdd-init`。
+- 插件不带常驻指令。仍需在业务仓库里跑一次 `install.py --ide claude`，或自己加 `AGENTS.md` 受管块并在 `CLAUDE.md` 中写一行 `@AGENTS.md`。仓库里没有 `CLAUDE.md` 时，Claude Code 才会自己读 `AGENTS.md`。
+- 不用插件时，`install.py --ide claude` 也会把 Skill 装到 `.claude/skills/`。
+
+**GitHub Copilot（VS Code / Visual Studio）**
+
+- `install.py --ide copilot` → `.github/skills/`，常驻指令写入 `AGENTS.md`，Copilot 会直接读取。已有的 `.github/copilot-instructions.md` 不动；不要再把套件规则粘贴进去。
+- Copilot 也会发现 `.claude/skills/` 与 `.agents/skills/`，两种工具并用的团队可以共用一份。
+- VS Code：如果看不到 Skill，开启 **Chat: Use Agent Skills**（`chat.agent.skills`），并使用 agent 模式。
 
 ## 3. 场景 A：新建项目（empty-repo）
 
@@ -138,7 +165,7 @@ Run sdd-init
 
 1. 确认 Agent 判定为 **empty-repo**。
 2. 按一次一问回答：产品问题、用户、核心功能、非目标、成功标准；命名/文案；不可协商条款条款（建议 3–7 条）；技术栈；是否采用推荐质量门槛。
-3. **每个文件落盘前确认**（C9）：`project.md`、`project-guidelines.md`、`non-negotiables.md`、`tech-stack.md`、`acceptance-gates.md`、风格指南。
+3. **每个文件落盘前确认**（CV6）：`project.md`、`project-guidelines.md`、`non-negotiables.md`、`tech-stack.md`、`acceptance-gates.md`、风格指南。
 4. 中断可再说一次 `Run sdd-init`，从 `setup_state.json` 断点续传。
 
 **完成标志：** 存在如下骨架：
@@ -410,7 +437,10 @@ Run sdd-revise           # 或：提出变更：<一句话>
 
 | 改动类型 | 走哪个 |
 |----------|--------|
-| 改行为 / 增删 FR·ERQ·AC | `sdd-revise` |
+| 改行为 / 增删 FR·ENQ·AC | `sdd-revise` |
+| 修 bug：代码违背已有 AC，或规格未覆盖处的明显缺陷 | 快速通道，不开新切片：先列出必须保持不变的 AC，再修复 + 回归测试；Story 已 `done` 时把测试和不变 AC 记进其 `delivery-notes.md` §4（见 `sdd-build`） |
+| 需要决定行为「应该是什么」的「修复」 | `sdd-revise` |
+| 在一个 `ready` 的 ER 内加小功能（≤ 3 个 AC，不动 BR / 不可协商项 / 门禁 / 技术栈，一个 Story） | `sdd-revise` 快速模式（`快速变更：...`）：提案 + delta + 精简 Story 只批准一次 |
 | 错别字、格式、补测（行为不变） | 直接改 |
 | 补小节、编号、澄清（行为不变） | `sdd-heal` |
 
@@ -429,7 +459,7 @@ Run sdd-revise           # 或：提出变更：<一句话>
 | `sdd-build` | `Run sdd-build for <id>` | 代码 + `delivery-notes.md` | TDD 落地 |
 | `sdd-audit` | `Run sdd-audit` | `audit-report.md` | 合并前评审 |
 | `sdd-check` | `Run sdd-check` | `integrity-report.md` | 一致性体检 / CI |
-| `sdd-revise` | `Run sdd-revise` | `changes/CH-*/` | 已发布规格演进 |
+| `sdd-revise` | `Run sdd-revise` / `快速变更：...` | `changes/CH-*/` | 已发布规格演进；小功能走快速模式 |
 
 ## 7. Cursor 与 CodeBuddy 使用差异（实操层）
 
@@ -438,7 +468,7 @@ Run sdd-revise           # 或：提出变更：<一句话>
 | Skill 目录 | `.cursor/skills/` | `.codebuddy/skills/` |
 | 发现方式 | Agent 按 description 匹配；可用自然语言点名 Skill | 同上；另可用 `/skills`、安装命令 |
 | 推荐工作流 | Agent 模式聊天；复杂变更可开独立 Composer/Agent 会话，会话开头贴触发语与路径 | 同左；注意项目级 Skill 优先 |
-| Agent 常驻指令 | 安装 `agent/cursor/sdd-agent-kit_cn.mdc`；或根目录 `AGENTS.md` | 项目规则/记忆，或根目录 `AGENTS.md`（正文见 `agent/STANDING_cn.md`） |
+| Agent 常驻指令 | 根目录 `AGENTS.md`（或改用 `agent/cursor/sdd-agent-kit_cn.mdc`，二选一） | 项目规则/记忆，或根目录 `AGENTS.md`（正文见 `agent/STANDING_cn.md`） |
 | 脚本 | 终端跑 `validate-specs.py`；Agent 也可代跑 | 同左；Skill 内 `scripts/` 路径相对 Skill 目录 |
 
 **两边通用的会话开场模板：**
@@ -463,8 +493,8 @@ A：不推荐。无 FR 的 ER 无法做条目级覆盖自检，`sdd-check` 会�
 **Q：existing-codebase 现有测试很多，还要不要按 plan 重写？**  
 A：优先把现有测试映射到 `[AC-NNN]`（在 `design.md` AC 映射表写清）；缺口才补测。不要为「形式上的 Red」删除已有有效测试。
 
-**Q：`sdd-heal` 找不到？**  
-A：v2 已更名为 `sdd-heal`，请重新安装。
+**Q：旧版本的 Skill 名找不到？**  
+A：v2 对 Skill 做了更名，对照 [演进说明](./evolution-notes_cn.md) 中的更名表，然后用 `scripts/install.py` 重新安装。
 
 **Q：能否只装部分 Skill？**  
 A：可以。最小闭环：`sdd-init` + `sdd-biz` + `sdd-score` + `sdd-derive` + `sdd-slice` + `sdd-build` + `sdd-audit`。强烈建议加上 `sdd-check`；有迭代则加 `sdd-revise`。

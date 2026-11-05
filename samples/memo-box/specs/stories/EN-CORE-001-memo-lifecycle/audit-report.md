@@ -26,7 +26,7 @@ updated: 2026-07-25
 
 ## AC 逐条核对
 
-| AC9D | dd 声明覆盖 | 实测对应测试 | 结论 |
+| AC-ID | design.md 声明覆盖 | 实测对应测试 | 结论 |
 |-------|-------------|--------------|------|
 | AC-001 | 是 | `TestStart_CreatesRunningMemo`、`TestRun_StartStopStatusFlow` ✅ | 通过 |
 | AC-002 | 是 | `TestStart_AlreadyRunning`、`TestRun_DuplicateStartFails` ✅ | 通过 |

@@ -39,7 +39,7 @@ ER 必备：工程目标、范围、技术约束、功能规格、非功能规�
 ### A4. 场景覆盖度
 
 用户场景（BR）或验收场景（ER）同时覆盖正常路径与异常路径；只有 happy path 最高得 2 分。
-ER 额外要求：每个 `ERQ` 至少有一个 `[AC-NNN]` 场景验证，缺失每条扣 0.5 分。
+ER 额外要求：每个 `ENQ` 至少有一个 `[AC-NNN]` 场景验证，缺失每条扣 0.5 分。
 
 ## B. 清晰性（4 维度）
 
@@ -96,8 +96,8 @@ ER 额外要求：每个 `ERQ` 至少有一个 `[AC-NNN]` 场景验证，缺失�
 | 文档 | 判定内容 | 扣分 |
 |------|----------|------|
 | BR（链根，**不应有 `sourced-from`**） | 第 1 节引用的 `specs/project.md` 依据真实存在；若误填 `sourced-from` 视为字段误用 | 依据缺失扣 1 分；误填扣 1 分 |
-| ER | `sourced-from` 指向真实存在的 BR；每个 `ERQ` 的 `covers` 指向真实存在的 `FR` | 链断裂扣 2 分；单条 `covers` 失效每条扣 0.5 分 |
-| Story dd | `sourced-from` 指向真实 ER（或 `TechDebt` 且有理由）；AC 映射表中每个 AC9D 在父 ER 中存在 | 链断裂扣 2 分；AC 悬空每条扣 0.5 分 |
+| ER | `sourced-from` 指向真实存在的 BR；每个 `ENQ` 的 `covers` 指向真实存在的 `FR` | 链断裂扣 2 分；单条 `covers` 失效每条扣 0.5 分 |
+| Story `design.md` | `sourced-from` 指向真实 ER（或 `TechDebt` 且有理由）；AC 映射表中每个 AC-ID 在父 ER 中存在 | 链断裂扣 2 分；AC 悬空每条扣 0.5 分 |
 
 ### D3. 与项目规范一致
 

@@ -19,7 +19,7 @@ Run sdd-audit for <story-id>
 | Test Results | 实际运行测试与覆盖率，对照 `specs/acceptance-gates.md` |
 | **Constitution Compliance** | 逐条核对 `specs/non-negotiables.md`（**违反即 Critical，不可忽略**） |
 
-附加只读检查：规格漂移（dd 的 AC 有无 ER 来源、ER 的 AC 有无 Story 认领、SPEC-SPLIT 是否闭环）。
+附加只读检查：规格漂移（`design.md` 的 AC 有无 ER 来源、ER 的 AC 有无 Story 认领、SPEC-SPLIT 是否闭环）。
 
 ## 产出物
 

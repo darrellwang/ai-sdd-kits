@@ -19,8 +19,10 @@ Review the story as a senior implementer. The review target is the commit range 
 
 - Every task in `build-plan.md` is implemented.
 - Every row of the AC map in section 5 of `design.md` has a real test that passes. Record that in the report's AC table.
-- Look for ghost changes: commits that are not part of this story.
+- Look for ghost changes: commits that are not part of this story. A bug-fix commit added after `done` through the `sdd-build` fast lane is not a ghost when §4 of `delivery-notes.md` lists it with its regression test.
 - Read section 3 of `delivery-notes.md`. A row marked LOCAL that changes user-visible behavior is a High finding.
+- A fast-lane bug fix whose regression test asserts behavior that no AC states, and that is not logged as a spec gap in §6, changed behavior instead of restoring it. That is a High finding: it belonged in `sdd-revise`.
+- A fast-lane row in §4 must name the ACs it left unchanged. If one of their tests now fails, that is High; if the `unchanged:` list is missing, that is Medium.
 
 ### 2. Style compliance
 
@@ -93,7 +95,7 @@ While a Critical or High is open:
 | Level | Meaning | Examples |
 |-------|---------|----------|
 | Critical | wrong behavior, data loss, a security hole, or a broken non-negotiable | hardcoded secret, a race that corrupts state, a new dependency under "zero dependencies" |
-| High | broken spec contract, missing AC, mis-classified drift | style breach, AC not implemented, BEHAVIORAL recorded as LOCAL |
+| High | broken spec contract, missing AC, mis-classified drift | style breach, AC not implemented, BEHAVIORAL recorded as LOCAL, a behavior change passed off as a fast-lane bug fix |
 | Medium | maintainability, missing tests | no test for an edge, error text with no context |
 | Low | polish | a clearer name, a redundant comment |
 

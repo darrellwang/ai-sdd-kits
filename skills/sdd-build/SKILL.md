@@ -23,7 +23,19 @@ Follow `build-plan.md` with TDD. Specs flow into code. Do not silently change co
    - If the file declares an exemption for this kind of code, record the exemption in `delivery-notes.md`.
 6. Commit. Mark the task `[x]` in `build-plan.md` and fill the commit SHA. `[auto]`
 
-Tasks marked `[P]` in the same phase do not touch the same files and may run in parallel. Unmarked tasks run in order.
+## Execution order: waves
+
+Before a phase starts, get its waves from the plan. Do not work the order out by hand:
+
+```bash
+python3 ../sdd-check/scripts/validate-specs.py --waves specs/stories/<story-id>/build-plan.md
+```
+
+The script path is relative to this skill's directory. A wave lists the tasks whose dependencies are done (from `[P]` marks and `depends-on` lines). Run the waves in order.
+
+- Tasks in one wave may run concurrently. If the agent can start subagents, give each one a task; subagents edit code and tests only, and the main agent commits each task after the wave, one commit per task. Without subagents, run the wave's tasks one by one.
+- After each wave, run the full test suite before the next wave.
+- If the script reports `DEPENDS_*`, stop and fix the plan with the user. Do not guess an order.
 
 ## When a phase finishes
 
@@ -58,6 +70,18 @@ If none of those hit, and the change is internal only (split a function, swap a 
 The drift ledger lives only in **section 3 of `delivery-notes.md`** (heading `偏差记录` or `Drift record`).
 
 `design.md` has no drift section. It stores the corrected design. The ledger stores the history.
+
+## Bug fixes after delivery (fast lane)
+
+A bug found after a story is `done` is a defect, not drift. Drift is a decision taken while building against `design.md`; a defect is code that fails a spec that is still right. So a bug fix gets no new BR, ER, or slice, and it does not go in the drift ledger.
+
+| Situation | Route |
+|-----------|-------|
+| Code contradicts an AC; the owning story (its `design.md` AC map lists the AC) is still open | Fix inside that story with this skill |
+| Same, but the owning story is `done` | 1. List the **must-stay-unchanged ACs**: the other ACs whose code the fix touches. 2. Red: a regression test that fails on the bug. 3. Green: the fix; the unchanged ACs' tests pass before and after. 4. Add a row to that story's `delivery-notes.md` §4: the AC, the regression test, the fix commit, and `unchanged: AC-…`. Cite the AC id in the commit message. The story stays `done` |
+| No story owns the AC yet | Not a bug — unbuilt scope. Open a slice with `sdd-slice` |
+| Obvious defect where the spec is silent (crash, hang, data loss, security hole) | Fix + regression test. Log the spec gap as an open item in §6 Leftovers of the closest story's `delivery-notes.md`: `- [ ] spec gap: <behavior> has no AC (fixed in <sha>, test <TestXxx>) → sdd-revise`. If no story exists yet, put it in the commit message |
+| The fix needs a decision on what the behavior *should* be, breaks a passing test, or contradicts `ready` prose | Not a bug fix. Stop → `sdd-revise` |
 
 ## Convergence (after every task, before the summary)
 

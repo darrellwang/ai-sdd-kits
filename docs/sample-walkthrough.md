@@ -137,14 +137,7 @@ sdd-init
 mkdir my-memo-box && cd my-memo-box
 git init   # optional
 
-KIT_ROOT=/path/to/ai-sdd-kits
-mkdir -p .cursor/skills .cursor/rules
-for s in sdd-clarify sdd-biz sdd-heal sdd-check sdd-revise sdd-derive \
-         sdd-build sdd-slice sdd-audit sdd-init sdd-score sdd-prio; do
-  cp -a "$KIT_ROOT/skills/$s" ".cursor/skills/$s"
-done
-cp "$KIT_ROOT/agent/STANDING.md" ./AGENTS.md
-cp "$KIT_ROOT/agent/cursor/sdd-agent-kit.mdc" .cursor/rules/sdd-agent-kit.mdc
+python3 /path/to/ai-sdd-kits/scripts/install.py . --ide cursor   # or codebuddy / claude / copilot
 ```
 
 Open `my-memo-box` as the workspace root.

@@ -2,7 +2,9 @@
 
 > English：[English](./README.md)
 
-面向 Cursor / CodeBuddy 的规格驱动开发（SDD）Agent 技能套件。文档默认英文；中文版在扩展名前加 `_cn`。
+面向 Cursor / CodeBuddy / Claude Code / GitHub Copilot 的规格驱动开发（SDD）Agent 技能套件。文档默认英文；中文版在扩展名前加 `_cn`。
+
+第一次用？先读 [5 分钟快速上手](docs/quickstart_cn.md)。
 
 ## 内容
 
@@ -10,23 +12,25 @@
 |------|------|
 | `skills/` | 12 个可安装 Skill（一律 `sdd-` 前缀） |
 | `agent/` | Agent 常驻指令（英文 `STANDING.md`，中文 `STANDING_cn.md`，以及 Cursor rule） |
+| `scripts/` | `install.py`：把套件安装或升级到业务仓库 |
+| `.claude-plugin/` | Claude Code 插件与 marketplace 清单 |
 | `samples/memo-box/` | 本地备忘收件箱 CLI 完整追溯样例（Go） |
 | `docs/` | 说明文档。默认英文；中文文件名带 `_cn` |
 
 ## 快速开始
 
 ```bash
-KIT=/path/to/ai-sdd-kits
-
-# Skill（Cursor 示例；CodeBuddy 改用 .codebuddy/skills）
-mkdir -p .cursor/skills
-cp -a "$KIT/skills/"* .cursor/skills/
-
-# Agent 常驻指令
-cp "$KIT/agent/STANDING_cn.md" ./AGENTS.md
-mkdir -p .cursor/rules
-cp "$KIT/agent/cursor/sdd-agent-kit_cn.mdc" .cursor/rules/
+# 在业务仓库根目录（Windows 用 python）
+python3 /path/to/ai-sdd-kits/scripts/install.py . --ide cursor --lang cn   # cursor | codebuddy | claude | copilot；可重复 --ide
 ```
+
+升级时重跑同一条命令。Claude Code 用户也可以把 Skill 作为插件安装：
+
+```
+/plugin install ai-sdd-kits --marketplace darrellwang/ai-sdd-kits
+```
+
+插件只含 Skill；常驻指令仍需跑一次 `install.py --ide claude`。
 
 在 Agent 对话中输入：
 
@@ -42,6 +46,7 @@ Run sdd-init
 python3 skills/sdd-check/scripts/validate-specs.py samples/memo-box/specs
 python3 skills/sdd-check/scripts/test_validate_specs.py
 python3 skills/sdd-check/scripts/check-doc-pairs.py
+python3 scripts/test_install.py
 cd samples/memo-box && go test ./... -cover
 ```
 

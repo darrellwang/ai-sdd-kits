@@ -84,7 +84,7 @@ internal/memo/memo.go    # Memo / Status 模型
 
 ## 5. 验收标准（AC 映射表）
 
-| AC9D | 来源 | 场景摘要 | 本 Story 是否覆盖 | 对应测试 |
+| AC-ID | 来源 | 场景摘要 | 本 Story 是否覆盖 | 对应测试 |
 |-------|------|----------|-------------------|----------|
 | AC-001 | EN-CORE-001 | 首次开始任务 | 是 | `TestStart_CreatesRunningMemo`、`TestRun_StartStopStatusFlow` |
 | AC-002 | EN-CORE-001 | 重复开始被拒绝 | 是 | `TestStart_AlreadyRunning`、`TestRun_DuplicateStartFails` |
@@ -102,7 +102,7 @@ internal/memo/memo.go    # Memo / Status 模型
 
 无差异。
 
-> 历史记录：本 Story 实现期间曾出现一处 dd 与 ER 的冲突（第 4 节输出格式），已按 SPEC-SPLIT 协议处置并修正本文件，过程见 `delivery-notes.md` 第 3 节 D-1。
+> 历史记录：本 Story 实现期间曾出现一处 design.md 与 ER 的冲突（第 4 节输出格式），已按 SPEC-SPLIT 协议处置并修正本文件，过程见 `delivery-notes.md` 第 3 节 D-1。
 
 ## 7. 非目标
 

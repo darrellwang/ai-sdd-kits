@@ -1,6 +1,6 @@
 name: sdd-derive
 version: 2.0.0
-description: Derives engineering requirements (ER) with ERQ/NFR item IDs and [AC-NNN] Gherkin acceptance criteria from business requirements (BR)
+description: Derives engineering requirements (ER) with ENQ/NFR item IDs and [AC-NNN] Gherkin acceptance criteria from business requirements (BR)
 author: sdd-kit
 role: engineering
 domain: engineering

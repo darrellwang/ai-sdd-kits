@@ -16,19 +16,17 @@ SDD Agent Kit 把「可编辑真相」收敛到 Git 内的 Markdown/YAML，并�
 
 ## 工作契约（Covenant）
 
-下列约定用 `C1`…`C9` 标识。违反时，评审应按 Critical 处理或阻断合并。
+下列约定用 `CV1`…`CV7` 标识（CV 即 covenant「契约」；本套件自有编号；`sdd-score` 评分细则里的 `C1`… 是评分维度，与契约无关）。违反时，评审应按 Critical 处理或阻断合并。
 
 | ID | 约定 | 落地方式 |
 |----|------|----------|
-| C1 | 可编辑源只有仓库 | 不在外部 Wiki/工单里维护「主规格」 |
-| C2 | 权威只存一处 | 门槛只在 `acceptance-gates.md`；偏差只在 `delivery-notes.md` |
-| C3 | 条目必须可判定 | 验收用 Gherkin + `[AC-NNN]`；需求句可证伪 |
-| C4 | 追溯可机器算 | `sourced-from` / `owned-by` + `covers` / `verifies` |
-| C5 | 契约用纯文本 | 规格与模板 = Markdown + YAML frontmatter |
-| C6 | 人机交界格式锁死 | 模板字段、任务勾选符、delta 合并规则固定 |
-| C7 | 状态机尽量小 | 仅 `draft` / `in-review` / `ready` / `done` / `cancelled` |
-| C8 | 交互成本写明 | 步骤标 `[auto]`（可自动）或 `[gate]`（需人拍板） |
-| C9 | 人做最终决策 | 落盘前确认；行为级偏差与已发布规格修订需批准 |
+| CV1 | 规格以纯文本存于仓库 | `specs/` 下的 Markdown + YAML frontmatter；不在外部 Wiki/工单里维护「主规格」 |
+| CV2 | 权威只存一处 | 门槛只在 `acceptance-gates.md`；偏差只在 `delivery-notes.md` |
+| CV3 | 条目可判定，并由测试证明 | 需求句可证伪；验收用 Gherkin + `[AC-NNN]`；每个 AC 都通过 `verifies` 链到测试 |
+| CV4 | 追溯可机器计算，格式锁定 | `sourced-from` / `owned-by` + `covers` / `verifies`；模板字段与任务勾选符固定；由 `validate-specs.py` 校验 |
+| CV5 | 已发布规格只能通过增量修改 | 状态仅 `draft` / `in-review` / `ready` / `done` / `cancelled`；进入 `ready` 后，行为变更一律走 `sdd-revise`（ADDED / MODIFIED / REMOVED，归档时合并） |
+| CV6 | 人在标明的关口做决定 | 步骤标 `[auto]`（可自动）或 `[gate]`（需人拍板）；落盘前确认；行为级偏差与已发布规格修订需批准 |
+| CV7 | 流程与风险成正比 | 修 bug、行为不变的改动走快速通道；只有在决定或改变行为时才走完整链路 |
 
 ## 资产怎么组织
 
@@ -59,18 +57,16 @@ Skill 目录约定：
 | 文件 | 用途 |
 |------|------|
 | `agent/STANDING_cn.md` | 中文正文（可复制为业务仓库根 `AGENTS.md`） |
-| `agent/cursor/sdd-agent-kit_cn.mdc` | Cursor 项目规则（`alwaysApply`） |
+| `agent/cursor/sdd-agent-kit_cn.mdc` | Cursor 项目规则（`alwaysApply`）—— `AGENTS.md` 的替代方案，不要叠加 |
 | `agent/STANDING.md` | English |
 
 装进业务仓库：
 
 ```bash
-cp agent/STANDING_cn.md /path/to/app/AGENTS.md
-mkdir -p /path/to/app/.cursor/rules
-cp agent/cursor/sdd-agent-kit_cn.mdc /path/to/app/.cursor/rules/
+python3 scripts/install.py /path/to/app --ide cursor --lang cn   # cursor | codebuddy | claude | copilot
 ```
 
-CodeBuddy：把 `STANDING_cn.md` 要点写入项目规则/记忆，或同样放置根目录 `AGENTS.md`。
+常驻指令写进 `AGENTS.md` 的一个受管块（所有支持的工具都读它，是唯一来源）。Cursor 规则只是给没有 `AGENTS.md` 的仓库的替代方案，二选一，不要同时装。
 
 ## 十二个 Skill
 
@@ -230,17 +226,14 @@ python3 skills/sdd-check/scripts/validate-specs.py specs/
 # 0=通过  1=有 error  2=用法错误
 ```
 
-## 安装（Cursor / CodeBuddy）
+## 安装
 
 ```bash
-# Skill（Cursor / CodeBuddy）
-cp -r skills/<name> .cursor/skills/
-cp -r skills/<name> .codebuddy/skills/
-
-# Agent 常驻指令
-cp agent/STANDING_cn.md ./AGENTS.md
-mkdir -p .cursor/rules && cp agent/cursor/sdd-agent-kit_cn.mdc .cursor/rules/
+# 在业务仓库根目录；升级时重跑
+python3 /path/to/ai-sdd-kits/scripts/install.py . --ide cursor --lang cn   # cursor | codebuddy | claude | copilot
 ```
+
+Claude Code 也可以用插件安装 Skill：`/plugin install ai-sdd-kits --marketplace darrellwang/ai-sdd-kits`。
 
 逐步操作见 [使用指南](./sdd-kit-usage-guide_cn.md)。样例见 `samples/memo-box` 与 [样例演练](./sample-walkthrough_cn.md)。
 

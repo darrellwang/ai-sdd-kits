@@ -2,3 +2,11 @@ samples/memo-box/memobox
 samples/memo-box/.memobox/memos.json
 __pycache__/
 *.pyc
+
+# Local scratch: never commit
+.DS_Store
+*.tmp
+*.swp
+*.bak
+.pytest_cache/
+.venv/

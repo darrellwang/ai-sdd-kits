@@ -24,6 +24,7 @@
 | `br/` / `biz/` / `eng/` / `eng-reqs/` | `biz-req/` / `eng-req/` |
 | `derives-from` / `doc-type` | `sourced-from` / `artifact-kind` |
 | Backflow MINOR/MAJOR | Drift LOCAL/BEHAVIORAL（另有 SPEC-SPLIT） |
+| 契约 `C1`…`C9` | `CV1`…`CV7`：C1+C5→CV1，C2→CV2，C3→CV3（新增「由测试证明」），C4+C6→CV4，C7→CV5（新增「只能增量修改」），C8+C9→CV6，新增 CV7（流程与风险成正比） |
 
 迁移后务必：
 

@@ -17,7 +17,7 @@ Run sdd-slice
 | 2 | 关联父 ER，生成 Story ID | `<EN-ID>-<kebab-desc>` 或 `TD-<NNN>-<desc>` |
 | 3 | 代码触点分析（复用点/修改点/新增点/模式对齐） | 分析报告 |
 | 4 | 交互式生成设计规格（含 **AC 映射表**） | `design.md` |
-| 5 | 生成 TDD 实现计划（Phase→Task→Sub-task，带 `verifies` 与 `[P]`） | `build-plan.md` |
+| 5 | 生成 TDD 实现计划（Phase→Task→Sub-task，带 `verifies`、`[P]` 与可选的 `depends-on`） | `build-plan.md` |
 | 6 | 可选生成环境配置 | `runtime_env.md` |
 | 7 | 写入 `specs/stories/<story-id>/` 并更新 Registry | 登记完成 |
 

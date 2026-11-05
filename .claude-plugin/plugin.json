@@ -1,0 +1,9 @@
+{
+  "name": "ai-sdd-kits",
+  "version": "1.0.0",
+  "description": "Spec-driven development kit: 12 sdd-* skills for specs in git, computable trace links, work-slice delivery and delta-based revisions.",
+  "author": { "name": "darrellwang" },
+  "repository": "https://github.com/darrellwang/ai-sdd-kits",
+  "license": "MIT",
+  "keywords": ["sdd", "spec-driven-development", "specs", "tdd", "traceability"]
+}

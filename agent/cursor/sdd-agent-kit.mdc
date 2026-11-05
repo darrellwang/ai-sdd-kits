@@ -20,7 +20,12 @@ This rule complements each skill's `SKILL.md`. It does not replace a skill. Read
 - **First project (path of 1):** `sdd-init` → `sdd-biz` → `sdd-score` → (`sdd-heal` / `sdd-clarify`) → human BR ready → `sdd-derive` → `sdd-slice` → `sdd-build` → `sdd-audit` → `sdd-check`
 - **Existing codebase, first adopt:** `sdd-init` (read-only infer; do not edit product code unasked) → backfill BR/ER for key capabilities → risk-ordered slices → build / audit / check
 - **Iteration (path of N):** `sdd-check` → `sdd-revise` PROPOSE (human approval) → slice → build → audit → `sdd-revise` ARCHIVE → `sdd-check`
+- **Quick change** (small feature inside one `ready` ER: ≤ 3 ACs added/modified, no BR change, no non-negotiable / stack / gate change, one story): `sdd-revise` quick mode — proposal + delta + compact story in one pass, one approval → build → audit → ARCHIVE
 - **Implementation only, no user-visible behavior change:** `sdd-build` in the current slice; record LOCAL drift in `delivery-notes.md`; do not edit ready prose
+- **Fast lane — bug fix** (code contradicts an existing AC): no new slice. Owning story open → fix inside it with `sdd-build`; owning story `done` → list the ACs the fix must leave unchanged, then fix + regression test, and add the test, fix commit and unchanged ACs to that story's `delivery-notes.md` convergence table (§4); no story owns the AC → unbuilt scope → `sdd-slice`
+- **Fast lane — obvious defect where the spec is silent** (crash, hang, data loss, security hole): fix + regression test; log the spec gap as an open item in §6 Leftovers of the closest story's `delivery-notes.md` (no story yet: in the commit message)
+- A fix that needs a decision on what the behavior *should* be, breaks a passing test, or contradicts ready prose is a behavior change → `sdd-revise`
+- **Fast lane — no behavior change** (typos, formatting, comments, tests only): edit directly
 
 ## Trace and format
 
@@ -31,3 +36,5 @@ This rule complements each skill's `SKILL.md`. It does not replace a skill. Read
 - Editable truth lives only in `specs/`; gates and drift each have one authoritative home
 
 Full text: `agent/STANDING.md` and `docs/sdd-kit-overview.md`.
+
+Use this rule **instead of** a root `AGENTS.md`, never with it: Cursor reads both, and the rules would load twice.

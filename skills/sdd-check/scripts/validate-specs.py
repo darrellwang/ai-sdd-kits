@@ -5,10 +5,12 @@
 
 用法：
     python3 validate-specs.py [specs 目录] [--warn-only] [--json]
+    python3 validate-specs.py --waves <build-plan.md> [--json]
+        按依赖（[P] 标记与 depends-on）输出各 Phase 的执行波次，同一波内的 Task 可并行。
 
 退出码：
     0  通过（或 --warn-only）
-    1  存在 error
+    1  存在 error（--waves：依赖有误）
     2  用法错误
 """
 
@@ -113,6 +115,11 @@ AC_TAG = re.compile(r"\[(AC-\d+)\]")
 COVERS_INLINE = re.compile(r"covers[:：]\s*([A-Za-z]+-\d+)")
 VERIFIES_INLINE = re.compile(r"verifies\*{0,2}[:：]\s*([A-Za-z0-9,\s-]+)")
 ITEM_ID = re.compile(r"^(FR|NFR|SC|ENQ|AC)-\d+$")
+PHASE_HEAD = re.compile(r"^##\s+Phase\s+(\d+)", re.IGNORECASE)
+TASK_HEAD = re.compile(r"^###\s+Task\s+(\d+\.\d+)(.*)$", re.IGNORECASE)
+DEPENDS_LINE = re.compile(r"depends-on\*{0,2}\s*[:：]\s*(.*)$", re.IGNORECASE)
+TASK_REF = re.compile(r"(\d+\.\d+)")
+NO_DEPS = {"none", "无", "-", ""}
 
 
 @dataclass
@@ -519,6 +526,103 @@ def check_item_coverage(docs: list[Doc], index: dict, out: list[Finding]) -> Non
                     )
 
 
+@dataclass
+class PlanTask:
+    id: str                    # "1.2"
+    phase: int
+    parallel: bool             # heading carries [P]
+    depends: list | None       # explicit depends-on ids; None = implicit
+
+
+def parse_plan_tasks(body: str) -> list[PlanTask]:
+    """读取 build-plan 中的 Task 标题、[P] 标记与 depends-on 行。"""
+    tasks: list[PlanTask] = []
+    phase = 0
+    current = None
+    for line in body.split("\n"):
+        text = line.strip()
+        m = PHASE_HEAD.match(text)
+        if m:
+            phase, current = int(m.group(1)), None
+            continue
+        m = TASK_HEAD.match(text)
+        if m:
+            label = re.split(r"[:：]", m.group(2), maxsplit=1)[0]
+            current = PlanTask(m.group(1), phase or int(m.group(1).split(".")[0]), "[P]" in label, None)
+            tasks.append(current)
+            continue
+        m = DEPENDS_LINE.search(text)
+        if m and current is not None and text.startswith("-"):
+            value = m.group(1).strip().strip("`")
+            current.depends = [] if value.lower() in NO_DEPS else TASK_REF.findall(value)
+    return tasks
+
+
+def analyse_plan(tasks: list[PlanTask]) -> tuple[list[dict], list[tuple[str, str]]]:
+    """按 Phase 计算执行波次。
+
+    默认依赖（没有 depends-on 时）：普通 Task 等本 Phase 内排在它前面的所有 Task；
+    连续的 [P] Task 一起等这一串 [P] 之前的所有 Task。depends-on 只替换该 Task 自己的等待对象。
+    Phase 之间按顺序执行，所以依赖更早 Phase 的 Task 视为已满足。
+    """
+    by_id = {t.id: t for t in tasks}
+    issues: list[tuple[str, str]] = []
+    deps: dict = {}
+    phases = sorted({t.phase for t in tasks})
+    for ph in phases:
+        earlier: list[str] = []
+        run_base: set = set()
+        prev_parallel = False
+        for t in (x for x in tasks if x.phase == ph):
+            if t.parallel:
+                if not prev_parallel:
+                    run_base = set(earlier)
+                implicit = set(run_base)
+            else:
+                implicit = set(earlier)
+            prev_parallel = t.parallel
+            earlier.append(t.id)
+            if t.depends is None:
+                deps[t.id] = implicit
+                continue
+            explicit: set = set()
+            for ref in t.depends:
+                target = by_id.get(ref)
+                if target is None:
+                    issues.append(("DEPENDS_BROKEN", f"Task {t.id} 的 depends-on 'Task {ref}' 在计划中不存在"))
+                elif target.phase > t.phase:
+                    issues.append(
+                        ("DEPENDS_LATER_PHASE", f"Task {t.id} 依赖后面 Phase 的 Task {ref}；Phase 按顺序执行，永远等不到")
+                    )
+                elif target.phase == t.phase:
+                    explicit.add(ref)
+            deps[t.id] = explicit
+
+    result = []
+    for ph in phases:
+        ids = [t.id for t in tasks if t.phase == ph]
+        remaining, done, waves = set(ids), set(), []
+        while remaining:
+            ready = [i for i in ids if i in remaining and deps[i] <= done]
+            if not ready:
+                issues.append(("DEPENDS_CYCLE", f"Phase {ph} 存在循环依赖：Task {', Task '.join(sorted(remaining))}"))
+                break
+            waves.append(ready)
+            done |= set(ready)
+            remaining -= set(ready)
+        result.append({"phase": ph, "waves": waves})
+    return result, issues
+
+
+def plan_waves(tasks: list[PlanTask]) -> list[dict]:
+    return analyse_plan(tasks)[0]
+
+
+def check_plan_dependencies(rel: str, body: str, out: list[Finding]) -> None:
+    for code, message in analyse_plan(parse_plan_tasks(body))[1]:
+        out.append(Finding("error", code, rel, message))
+
+
 def check_status_consistency(docs: list[Doc], index: dict, out: list[Finding]) -> None:
     children: dict = {}
     for doc in docs:
@@ -596,12 +700,46 @@ def run(root: str) -> list[Finding]:
     check_relations(docs, index, out)
     check_item_coverage(docs, index, out)
     check_status_consistency(docs, index, out)
+    for doc in docs:
+        if doc.doc_type == "implementation-plan":
+            check_plan_dependencies(doc.rel, doc.body, out)
     return out
 
 
+def print_waves(path: str, as_json: bool) -> int:
+    with open(path, encoding="utf-8") as handle:
+        _, body, _ = parse_frontmatter(handle.read())
+    phases, issues = analyse_plan(parse_plan_tasks(body))
+    if as_json:
+        print(json.dumps({"phases": phases, "errors": [{"code": c, "message": m} for c, m in issues]},
+                         ensure_ascii=False, indent=2))
+    else:
+        print(path)
+        for phase in phases:
+            print(f"Phase {phase['phase']}")
+            for n, wave in enumerate(phase["waves"], start=1):
+                note = "  （可并行）" if len(wave) > 1 else ""
+                print(f"  wave {n}: " + ", ".join(f"Task {t}" for t in wave) + note)
+        for code, message in issues:
+            print(f"[ERROR  ] {code:22} {message}")
+    return 1 if issues else 0
+
+
 def main(argv: list[str]) -> int:
+    # Output is Chinese; avoid UnicodeEncodeError on non-UTF-8 consoles (e.g. Windows cp1252).
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
     args = [a for a in argv[1:] if not a.startswith("--")]
     flags = {a for a in argv[1:] if a.startswith("--")}
+
+    if "--waves" in flags:
+        if flags - {"--waves", "--json"} or len(args) != 1 or not os.path.isfile(args[0]):
+            print(__doc__)
+            return 2
+        return print_waves(args[0], "--json" in flags)
+
     unknown = flags - {"--warn-only", "--json"}
     if unknown or len(args) > 1:
         print(__doc__)

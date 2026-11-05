@@ -1,0 +1,14 @@
+{
+  "name": "ai-sdd-kits",
+  "description": "SDD Agent Kit: spec-driven development skills for Claude Code.",
+  "owner": {
+    "name": "darrellwang"
+  },
+  "plugins": [
+    {
+      "name": "ai-sdd-kits",
+      "source": "./",
+      "description": "Spec-driven development kit: 12 sdd-* skills (init, biz, derive, slice, build, audit, check, revise, ...)."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: sdd-revise
-description: 管理已发布规格的迭代变更。当用户要求"Run sdd-revise"、"revise a published spec"、需要修改已 ready/done 的 BR/ER 行为、或提出新的变更提案时使用。以 delta（ADDED/MODIFIED/REMOVED 条目）描述差异而非重写全文，经批准后驱动 Story 实现，完成后确定性合并回上游规格并归档。
+description: 管理已发布规格的迭代变更。当用户要求"Run sdd-revise"、"revise a published spec"、需要修改已 ready/done 的 BR/ER 行为、提出新的变更提案、或"Quick change" / "快速变更"（在已发布 ER 内加小功能的快速模式）时使用。以 delta（ADDED/MODIFIED/REMOVED 条目）描述差异而非重写全文，经批准后驱动 Story 实现，完成后确定性合并回上游规格并归档。
 ---
 
 # Revise a published spec
@@ -17,10 +17,34 @@ In-place edits make finished stories' `sourced-from` and AC links look intact wh
 | add or remove an FR, ENQ, or AC | yes |
 | BR scope or success metrics | yes |
 | typos, formatting, comments, extra tests | no, edit directly |
+| bug fix: code contradicts an existing AC, or an obvious defect (crash, data loss) where the spec is silent | no, fast lane — see "Bug fixes after delivery" in `sdd-build` |
+| a "fix" that needs a decision on what the behavior should be | yes |
 | quality repair that does not change behavior (missing section, id, clarification) | no, `sdd-heal` |
 | a draft that is not yet `ready` | no, edit directly |
 
-If it is unclear: would this change make a test that already passed fail? If yes, it is a change.
+If it is unclear, ask two questions: does the change need a decision on what the behavior *should* be, and would it make a test that already passed fail? A yes to either makes it a change.
+
+## Quick mode (small feature)
+
+For a small addition inside one published ER, proposing and slicing happen in one pass with **one** approval. Trigger: `Quick change: <one line>`.
+
+**Eligible only if all of these hold.** Otherwise use the three phases below.
+
+- It stays inside one existing ER and touches no BR (no FR added or removed).
+- It adds or modifies at most 3 ACs and removes none.
+- It does not touch `non-negotiables.md`, `tech-stack.md`, or `acceptance-gates.md`.
+- It fits in one story with one phase.
+
+**Steps**
+
+1. `[auto]` Write `proposal.md` (title starts with `Quick:`) and the delta, then a compact story with `sdd-slice` (see "Compact form" there).
+2. `[gate]` One approval covers the proposal, the delta, and the story.
+3. `sdd-build` → `sdd-audit` as usual.
+4. ARCHIVE as usual: dry-run, merge, `sdd-check`.
+
+If a condition stops holding part-way (a fourth AC, a BR change, a non-negotiable conflict), stop and continue as a full change. Nothing written so far is wasted.
+
+Quick mode skips the separate slice approvals. It never skips the delta, the human approval, TDD, the audit, or the archive merge.
 
 ## Three phases
 
