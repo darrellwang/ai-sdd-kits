@@ -1,6 +1,6 @@
 # SDD（规格驱动开发）框架对比
 
-> 整理日期：2026-11-05。各框架信息来自当天抓取的官方页面（见文末「来源」）；ai-sdd-kits 按本仓库相对 `main` 的未提交工作区描述。
+> 整理日期：2026-11-05。各框架信息来自当天抓取的官方页面（见文末「来源」）；SDD Agent Kit 按本仓库相对 `main` 的未提交工作区描述。
 
 ## 1. 结论速览
 
@@ -11,11 +11,11 @@
 | 想要 IDE 一体化体验（任务一键执行、并行） | **Kiro**（闭源） |
 | 想模拟完整敏捷团队、多角色协作 | **BMAD-METHOD** |
 | 主要问题是 AI 不守团队代码规范 | **Agent OS** |
-| 需要需求→测试全链路可追溯、有审计/合规要求 | **ai-sdd-kits**（设计最贴合，但尚无社区验证） |
+| 需要需求→测试全链路可追溯、有审计/合规要求 | **SDD Agent Kit**（设计最贴合，但尚无社区验证） |
 
 **Kiro 的 SDD 开源吗？** 不开源。`github.com/kirodotdev/Kiro` 只放 issue、文档和 issue 自动化脚本，README 写明 "The Kiro product source code is not hosted here"，版权声明为 All Rights Reserved。它的规格文件是普通 Markdown，格式可以照搬，但 IDE 里的执行体验无法复制。
 
-**一个共同趋势：** 各家都在解决"流程太重"的问题——Kiro 有 Quick Spec，BMAD 自称"规模自适应"，Spec Kit 加了修 bug 扩展，ai-sdd-kits 加了快速通道和 CV7「流程与风险成正比」。
+**一个共同趋势：** 各家都在解决"流程太重"的问题——Kiro 有 Quick Spec，BMAD 自称"规模自适应"，Spec Kit 加了修 bug 扩展，SDD Agent Kit 加了快速通道和 CV7「流程与风险成正比」。
 
 ## 2. 各框架简介
 
@@ -60,7 +60,7 @@
 
 - 上次列入时它是"规格即源码"方向的 SDD 产品；**现已转型为商业化的"Agent 赋能平台"**，核心是 skill 注册中心与定时执行的 loop，首页不再提规格。有免费额度，闭源。**不再作为 SDD 框架对比。**
 
-### ai-sdd-kits（darrellwang）
+### SDD Agent Kit（darrellwang）
 
 - **许可 / 热度：** MIT；1 个提交、0 star，尚无社区。以下按本机未提交版本描述。
 - **组成：** 12 个 `sdd-*` skill + Agent 常驻指令（`AGENTS.md`）+ Go 示例项目 memo-box + 零依赖校验脚本。
@@ -75,8 +75,8 @@
 
 ## 3. 对比总表
 
-| 维度 | Spec Kit | OpenSpec | Kiro | BMAD | Agent OS | ai-sdd-kits |
-|------|----------|----------|------|------|----------|-------------|
+| 维度 | Spec Kit | OpenSpec | Kiro | BMAD | Agent OS | SDD Agent Kit |
+|------|----------|----------|------|------|----------|---------------|
 | 开源 | ✅ MIT | ✅ MIT | ❌ 闭源 | ✅ MIT | ✅ MIT | ✅ MIT |
 | 社区热度 | ~147k ★ | ~74k ★ | 商业产品 | ~55k ★ | ~5.6k ★ | 0 ★ |
 | 形态 | CLI + 斜杠命令 | CLI + 斜杠命令 | IDE / CLI / Web | skill / 插件 | 命令 + 规范库 | skill + 安装脚本 |
@@ -103,27 +103,27 @@
 | OpenSpec | 没有专门通道，开一个轻量变更 propose → apply → archive |
 | Kiro | Bugfix Spec：`bugfix.md` 记录现状、期望行为、**不应改变的行为**，再走设计和任务 |
 | BMAD | 规模自适应，清楚的小改动直接进入构建 |
-| ai-sdd-kits | 不开新切片。Story 已完成时：先列出必须保持不变的 AC，再写回归测试并修复，测试、修复提交和不变 AC 一起登记到该 Story `delivery-notes.md` §4；规格没覆盖的缺陷记为 §6 遗留项，由 `sdd-check` 提示后走 `sdd-revise` 补 AC；需要决定行为"应该是什么"的就不算修 bug |
+| SDD Agent Kit | 不开新切片。Story 已完成时：先列出必须保持不变的 AC，再写回归测试并修复，测试、修复提交和不变 AC 一起登记到该 Story `delivery-notes.md` §4；规格没覆盖的缺陷记为 §6 遗留项，由 `sdd-check` 提示后走 `sdd-revise` 补 AC；需要决定行为"应该是什么"的就不算修 bug |
 
 「必须保持不变的 AC」借鉴自 Kiro Bugfix Spec 的"不应改变的行为"；`sdd-audit` 会检查这份清单是否存在、对应测试是否仍然通过。
 
 ### 4.2 可追溯性
 
-ai-sdd-kits 是唯一做到**条目级、可机器校验**的：`FR → ENQ → AC → 任务 → 测试`，每一环用 `covers` / `verifies` 链接，`validate-specs.py`（仅用标准库）检查断链、孤儿条目、状态矛盾，退出码可直接用于 CI。Spec Kit 和 OpenSpec 依赖 AI 做一致性分析，结果不确定。
+SDD Agent Kit 是唯一做到**条目级、可机器校验**的：`FR → ENQ → AC → 任务 → 测试`，每一环用 `covers` / `verifies` 链接，`validate-specs.py`（仅用标准库）检查断链、孤儿条目、状态矛盾，退出码可直接用于 CI。Spec Kit 和 OpenSpec 依赖 AI 做一致性分析，结果不确定。
 
 ### 4.3 已发布规格怎么改
 
-OpenSpec 和 ai-sdd-kits 思路一致：不改原文，用增量描述差异，完成后合并回去并归档。ai-sdd-kits 多了两点：归档前先预演完整 diff，合并规则是确定性的；并把它写成契约 CV5。
+OpenSpec 和 SDD Agent Kit 思路一致：不改原文，用增量描述差异，完成后合并回去并归档。SDD Agent Kit 多了两点：归档前先预演完整 diff，合并规则是确定性的；并把它写成契约 CV5。
 
 ### 4.4 流程轻重
 
 - **最轻：** OpenSpec、Agent OS。
 - **可选轻：** Kiro 的 Quick Spec、BMAD 的规模自适应。
-- **分级：** ai-sdd-kits 的完整链路有 BR → ER → 切片三层，加上打分、审计；另有两条轻量路径：
+- **分级：** SDD Agent Kit 的完整链路有 BR → ER → 切片三层，加上打分、审计；另有两条轻量路径：
   - **快速通道：** 修 bug、行为不变的改动。
   - **快速变更：** 借鉴 Kiro Quick Spec，在一个已发布 ER 内加小功能，例如加一个命令行参数。和 Quick Spec 不同的是，它仍保留增量、一次人工批准和审计，只省掉切片的多次单独确认。
 
-## 5. ai-sdd-kits 的定位与差距
+## 5. SDD Agent Kit 的定位与差距
 
 **独有优势：**
 
@@ -156,7 +156,7 @@ OpenSpec 和 ai-sdd-kits 思路一致：不改原文，用增量描述差异，�
 - BMAD-METHOD：<https://github.com/bmad-code-org/BMAD-METHOD>
 - Agent OS：<https://github.com/buildermethods/agent-os>
 - Tessl：<https://tessl.io>
-- ai-sdd-kits：<https://github.com/darrellwang/ai-sdd-kits> 与本机工作区
+- SDD Agent Kit：<https://github.com/darrellwang/ai-sdd-kits> 与本机工作区
 
 **未能核实的部分：**
 
