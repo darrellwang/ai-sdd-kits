@@ -50,6 +50,7 @@
 | N-3 | `Store.Save` 写临时文件后不 `fsync` 就 `rename`：在 ext4 等延迟分配的文件系统上断电，可能留下 0 字节的目标文件，C-3"原子写入"的承诺打折 | 读码 |
 | N-4 | ER 在 `done` 状态下于 2026-11-04 被**原地修改**，其中"`stop`/`status` 也去除首尾空白"是行为变更——这违反了 STANDING 硬规则 1（ready/done 规格的行为变更必须走 `sdd-revise`），原分析只指出了下游没跟上 | 读码 |
 | N-5 | 安装器只在 `--ide cursor` 时清理旧 `.mdc`；但只要写了 `AGENTS.md`，仓库里残留的旧 `.mdc` 就会让 Cursor 用户加载两遍规则，与选了哪个 IDE 无关 | 读码 |
+| N-6 | （修复过程中发现）`skills/sdd-init/README.md` 风格指南表的 Go 一行被写成 `Pass`，是 sdd-score 判定改名时的误替换 | 读码 |
 
 ## 2. 问题清单与修复方案
 
@@ -169,4 +170,22 @@ python3 skills/sdd-check/scripts/validate-specs.py --waves samples/memo-box/spec
 
 ## 6. 处理结果
 
-（修复完成后回填。）
+全部 P0 / P1 / P2 项已按第 4 节分组修复，每组一个提交；第 3 节所列项未处理。
+
+| 组 | 覆盖项 | 提交 | 验证 |
+|----|--------|------|------|
+| 1 安装器 | A1–A7、N-5 | `404929e` | `test_install.py` 19 → 32 个测试；新测试在修复前代码上失败 |
+| 2 校验器 | B1–B9、B11 | `e9e2e69` | `test_validate_specs.py` 27 → 67 个测试；对修复前校验器 18 failures + 4 errors |
+| 3 双语检查 | B10、N-2 | `6b69046` | 新增 `test_check_doc_pairs.py` 8 个测试；对修复前脚本 5 failures |
+| 4 技能文本 | C1–C9、N-1、N-6 | `1d919d1` | 状态转移表与各技能正文逐条一致；样例校验 0 error |
+| 5 Go 代码 | D1–D6、N-3 | `aa704c5` | 26 → 36 个测试（含子测试 56）；internal/memo 82.9% → 86.8%（store.go 86.5%），cmd/memobox 83.3% → 91.8%；新 CLI 测试在修复前代码上失败（含 nil map panic） |
+| 6 样例规格 | E1–E5、N-4 | `a6750c2` | `validate-specs.py samples/memo-box/specs` 0 error / 0 warning；`--waves` 正常 |
+| 7 文档 | F1–F6 | `0a799f1` | `check-doc-pairs.py` 10 对一致 |
+| 8 CI | F7 | `ce9387c` | 本地按 workflow 同样的命令在 Python 3.8.20 / 3.12.3 与 Go 1.22 上全部通过 |
+
+执行中的补充：
+
+- **N-6（新发现）**：`skills/sdd-init/README.md` 的风格指南表把 Go 一行写成了 `Pass`，是早先把 sdd-score 的 `Go` 判定改名为 `Pass` 时误伤的。已在第 4 组修正，并补了 Rust 一行。
+- **D4 的流程判断**：快速通道规定"改坏一个通过的测试"要转 `sdd-revise`。`TestRun_MissingNameArg` 把与 ER 第 3 节矛盾的退出码 1 固化成了期望，而 ER 明文规定 2，不需要做行为决策，所以仍按 bug 修复处理；`delivery-notes.md` 第 4 节写明了理由，复评 r2 把它列为 M-1 供评审确认。
+- **复评而非改写**：首轮评审报告保留为 `audit-report-2026-07-25.md`，新的 `audit-report.md` 是复评 r2（`re-review-of` 指向首轮）。首份 integrity-report 由重跑结果替换，旧版见 git 历史。
+- **新的规格缺口**（已记入样例 `delivery-notes.md` 第 6 节，留给 `sdd-revise`）：AC-007 未定义"损坏"的范围；C-3 未要求临时文件唯一与 fsync；BR NFR-003 与 SC-001~003 没有工程侧认领，且 ER 的 NFR-003 与 BR 的 NFR-003 同号不同义。
