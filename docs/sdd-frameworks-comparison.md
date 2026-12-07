@@ -1,6 +1,6 @@
 # SDD（规格驱动开发）框架对比
 
-> 整理日期：2026-11-05。各框架信息来自当天抓取的官方页面（见文末「来源」）；SDD Agent Kit 按本仓库相对 `main` 的未提交工作区描述。
+> 整理日期：2026-11-05。各框架信息来自当天抓取的官方页面（见文末「来源」）。SDD Agent Kit 一节于 2026-12-08 按公开仓库 `main` 分支更新。
 
 ## 1. 结论速览
 
@@ -62,7 +62,7 @@
 
 ### SDD Agent Kit（darrellwang）
 
-- **许可 / 热度：** MIT；1 个提交、0 star，尚无社区。以下按本机未提交版本描述。
+- **许可 / 热度：** MIT；公开仓库，社区尚小（提交数、star 数变化快，这里不记录）。
 - **组成：** 12 个 `sdd-*` skill + Agent 常驻指令（`AGENTS.md`）+ Go 示例项目 memo-box + 零依赖校验脚本。
 - **流程：**
   - **首次（1 的路径）：** `sdd-init` → `sdd-biz` → `sdd-score`（→ `sdd-heal` / `sdd-clarify`）→ `sdd-derive` → `sdd-slice` → `sdd-build` → `sdd-audit` → `sdd-check`
@@ -71,7 +71,7 @@
   - **快速变更：** 在一个已发布 ER 内加小功能（≤ 3 个 AC，不动 BR），提案、增量、精简 Story 一次完成，只批准一次
   - **按依赖分波执行：** 计划里可写 `depends-on`，`validate-specs.py --waves` 算出每个 Phase 的执行波次，同一波内可并行
 - **工作契约 CV1–CV7：** 规格以纯文本存于仓库；权威只存一处；条目可判定并由测试证明；追溯可机器计算；已发布规格只能增量修改；人在标明的关口做决定；流程与风险成正比。
-- **安装：** `scripts/install.py`（零依赖，支持 Cursor / CodeBuddy / Claude Code / Copilot，重跑即升级）；Claude Code 插件 `ai-sdd-kits`（要推送到 GitHub 后才能真正安装）。
+- **安装：** `scripts/install.py`（零依赖，支持 Cursor / CodeBuddy / Claude Code / Copilot，重跑即升级）；Claude Code 插件 `ai-sdd-kits`（`/plugin install ai-sdd-kits --marketplace darrellwang/ai-sdd-kits`，只含 skill，常驻指令仍用 `install.py --ide claude` 安装）。
 
 ## 3. 对比总表
 
@@ -133,7 +133,7 @@ OpenSpec 和 SDD Agent Kit 思路一致：不改原文，用增量描述差异�
 4. 7 条工作契约有明确编号，审计时可以直接引用。
 5. 中英双语文档，并有脚本检查两种语言的标题结构是否对齐。
 
-**已借鉴并实现（本机未提交）：**
+**已借鉴并实现：**
 
 1. **修 bug 的"必须保持不变的 AC"清单**（来自 Kiro Bugfix Spec）。
 2. **小功能的快速变更模式**（来自 Kiro Quick Spec）。
@@ -141,7 +141,7 @@ OpenSpec 和 SDD Agent Kit 思路一致：不改原文，用增量描述差异�
 
 **主要差距（按影响排序）：**
 
-1. **没有社区验证。** 只有 1 个提交、0 star；本机改动尚未提交推送，插件安装命令还跑不通。
+1. **没有社区验证。** 仓库已公开、插件可安装，但还没有外部用户的反馈与贡献。
 2. **并行依赖 agent 能力。** 分波由脚本算出，但并行执行要靠 agent 能否启动子 agent；不支持时只能按波次逐个执行。Kiro 是在 IDE 里原生并行。
 3. **不支持跨仓库规划。** OpenSpec 已有 Stores（beta）。
 4. **术语门槛偏高。** 已加 5 分钟快速上手，但概念数量仍多于 OpenSpec。
@@ -156,7 +156,7 @@ OpenSpec 和 SDD Agent Kit 思路一致：不改原文，用增量描述差异�
 - BMAD-METHOD：<https://github.com/bmad-code-org/BMAD-METHOD>
 - Agent OS：<https://github.com/buildermethods/agent-os>
 - Tessl：<https://tessl.io>
-- SDD Agent Kit：<https://github.com/darrellwang/ai-sdd-kits> 与本机工作区
+- SDD Agent Kit：<https://github.com/darrellwang/ai-sdd-kits>
 
 **未能核实的部分：**
 

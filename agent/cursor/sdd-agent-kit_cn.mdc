@@ -36,3 +36,5 @@ alwaysApply: true
 - 可编辑真相只在仓库 `specs/`；门槛与偏差各自只有一个权威落点
 
 完整说明见套件 `agent/STANDING_cn.md` 与 `docs/sdd-kit-overview_cn.md`。
+
+本规则用来**代替**根目录 `AGENTS.md`，不要两者都装：Cursor 会同时读取，规则会加载两遍。

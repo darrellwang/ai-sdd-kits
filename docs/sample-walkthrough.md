@@ -181,7 +181,7 @@ Derive eng-req from biz-req — ASK mode，针对 specs/biz-req/BZ-00001/BZ-0000
 Derive eng-req from biz-req — WRITE mode，针对 specs/biz-req/BZ-00001/BZ-00001-local-memo-inbox-spec.md
 ```
 
-Optional between ASK and WRITE: PLAN / SPLIT mode.
+Optional between ASK and WRITE: PLAN mode (splits a large BR into phases, one ER each).
 
 Checklist: every FR has an ENQ with `covers`; Gherkin has `[AC-NNN]` and `# covers: ENQ-...`; coverage self-check has no blanks. Then score the ER and mark `ready`.
 

@@ -2,7 +2,7 @@
 
 > 中文：[中文](./README_cn.md)
 
-SDD Agent Kit docs are English by default. A Chinese copy, when it exists, uses the same name with `_cn` before the extension. Each file links to the other language at the top.
+SDD Agent Kit guides are written in English. A Chinese copy uses the same name with `_cn` before the extension, and each file links to the other language at the top. `sdd-frameworks-comparison.md` and the files under `maintenance/` are in Chinese only.
 
 | Document | English | 中文 |
 |----------|---------|------|

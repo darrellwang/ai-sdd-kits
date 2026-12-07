@@ -2,7 +2,7 @@
 
 > English：[English](./README.md)
 
-SDD Agent Kit（仓库与插件名 `ai-sdd-kits`）是面向 Cursor / CodeBuddy / Claude Code / GitHub Copilot 的规格驱动开发（SDD）Agent 技能套件。文档默认英文；中文版在扩展名前加 `_cn`。
+SDD Agent Kit（仓库与插件名 `ai-sdd-kits`）是面向 Cursor / CodeBuddy / Claude Code / GitHub Copilot 的规格驱动开发（SDD）Agent 技能套件。指南与 README 以英文为主，各有一份在扩展名前加 `_cn` 的中文版。以下内容只有中文：每个技能的 `README.md`、各 `SKILL.md` 的触发 `description`、memo-box 样例规格、框架对比、维护记录，以及校验脚本的输出。
 
 第一次用？先读 [5 分钟快速上手](docs/quickstart_cn.md)。
 
@@ -13,9 +13,10 @@ SDD Agent Kit（仓库与插件名 `ai-sdd-kits`）是面向 Cursor / CodeBuddy 
 | `skills/` | 12 个可安装 Skill（一律 `sdd-` 前缀） |
 | `agent/` | Agent 常驻指令（英文 `STANDING.md`，中文 `STANDING_cn.md`，以及 Cursor rule） |
 | `scripts/` | `install.py`：把套件安装或升级到业务仓库 |
-| `.claude-plugin/` | Claude Code 插件与 marketplace 清单 |
+| `.claude-plugin/` | Claude Code 插件与 marketplace 清单；`plugin.json` 是套件版本的唯一来源 |
+| `CHANGELOG.md` | 套件版本记录（英文） |
 | `samples/memo-box/` | 本地备忘收件箱 CLI 完整追溯样例（Go） |
-| `docs/` | 说明文档。默认英文；中文文件名带 `_cn` |
+| `docs/` | 说明文档。英文版配 `_cn` 中文版；`sdd-frameworks-comparison.md` 与 `maintenance/` 只有中文 |
 
 ## 快速开始
 

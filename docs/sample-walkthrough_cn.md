@@ -210,7 +210,7 @@ Derive eng-req from biz-req — WRITE mode，针对 specs/biz-req/BZ-00001/BZ-00
 范围大时可在 ASK 与 WRITE 之间插入：
 
 ```
-Derive eng-req from biz-req — PLAN mode / SPLIT mode
+Derive eng-req from biz-req — PLAN mode
 ```
 
 **生成后自检：**

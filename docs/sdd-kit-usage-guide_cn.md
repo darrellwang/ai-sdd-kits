@@ -246,7 +246,7 @@ Derive eng-req from biz-req — ASK mode，针对 specs/biz-req/BZ-00001/...
 （若范围大，可再：）
 
 ```
-Derive eng-req from biz-req — SPLIT mode
+Derive eng-req from biz-req — PLAN mode
 ```
 
 ```
@@ -382,7 +382,7 @@ ER 的 Gherkin 必须能被现有测试或即将补的测试证伪。
 | 情况 | 做法 |
 |------|------|
 | 代码行为正确、缺规格 | BR/ER 写清现状 → Story 可标为「规格对齐 / 补测」，`plan` 以补测试与追溯为主 |
-| 规格（或产品口头约定）与代码不一致 | **不要悄悄改代码**；开 `sdd-revise` 或显式 Story，在 `summary` 用 SPEC-SPLIT / BEHAVIORAL 协议 |
+| 规格（或产品口头约定）与代码不一致 | **不要悄悄改代码**；开 `sdd-revise` 或显式 Story，在该 Story 的 `delivery-notes.md` 第 3 节按 SPEC-SPLIT / BEHAVIORAL 协议登记 |
 | 大范围遗留无测代码 | 在 `acceptance-gates.md` 写豁免 + 替代验证；新代码仍走新门槛 |
 
 ### 4.5 从「最高风险缺口」开第一个 Story
@@ -526,4 +526,4 @@ Run sdd-check
 
 ---
 
-**文档版本：** 与套件 v2 对齐（2026-07-26）。Skill 语义变更以各目录 `SKILL.md` / `skill.yaml` 为准。
+**文档版本：** 与套件 v2.1 对齐（2026-12-08；变更见 [CHANGELOG](../CHANGELOG.md)）。Skill 语义变更以各目录 `SKILL.md` / `skill.yaml` 为准。

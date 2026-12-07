@@ -2,7 +2,7 @@
 
 > SDD Agent Kit (repository and plugin name `ai-sdd-kits`) is a spec-driven development kit for AI IDEs: specs live in git, trace links are computable, delivery happens in work-slices, published changes go through deltas.
 >
-> Version **1.0** (2026-07-27) · 中文：[中文](./sdd-kit-overview_cn.md)
+> Kit version **2.1** (2026-12-08; source of truth: `.claude-plugin/plugin.json`, history: [CHANGELOG](../CHANGELOG.md)) · 中文：[中文](./sdd-kit-overview_cn.md)
 
 ## Problem focus
 
@@ -189,7 +189,7 @@ ai-sdd-kits/
 ├── skills/                 # 12 skills
 ├── agent/                  # standing instructions (STANDING + Cursor rule)
 ├── samples/memo-box/       # local memo-inbox CLI sample
-└── docs/                   # English by default; Chinese copies are *_cn.md
+└── docs/                   # English, with *_cn.md Chinese copies
 ```
 
 ## Design choices

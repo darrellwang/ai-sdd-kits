@@ -2,7 +2,7 @@
 
 > English：[English](./README.md)
 
-SDD Agent Kit 文档默认是英文。有中文版时，文件名在扩展名前加 `_cn`。每篇顶部链到另一种语言。
+SDD Agent Kit 的指南以英文撰写。中文版文件名在扩展名前加 `_cn`，每篇顶部链到另一种语言。`sdd-frameworks-comparison.md` 与 `maintenance/` 下的文件只有中文。
 
 | 文档 | English | 中文 |
 |------|---------|------|

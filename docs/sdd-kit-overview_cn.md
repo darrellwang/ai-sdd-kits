@@ -2,7 +2,7 @@
 
 > SDD Agent Kit（仓库与插件名 `ai-sdd-kits`）是一套面向 AI IDE 的规格驱动开发（SDD）Agent 技能套件：规格进仓库、追溯可计算、实现走切片、变更走差分。
 >
-> 版本：**1.0**（2026-07-27）· English：[English](./sdd-kit-overview.md)
+> 套件版本：**2.1**（2026-12-08；唯一来源 `.claude-plugin/plugin.json`，变更见 [CHANGELOG](../CHANGELOG.md)）· English：[English](./sdd-kit-overview.md)
 
 ## 这套模板解决什么问题
 
@@ -237,7 +237,7 @@ ai-sdd-kits/
 ├── skills/                 # 12 个 Skill
 ├── agent/                  # Agent 常驻指令（STANDING + Cursor rule）
 ├── samples/memo-box/       # 本地备忘收件箱 CLI 样例
-└── docs/                   # 默认英文；中文文件名带 _cn
+└── docs/                   # 英文版配 *_cn.md 中文版
 ```
 
 ## 设计取舍

@@ -477,4 +477,4 @@ Propose a change: add rm <name> to delete a memo in memo-box
 
 ---
 
-**Doc version:** Aligned with kit v2 (2026-07-26). Skill semantics are authoritative in each `SKILL.md` / `skill.yaml`.
+**Doc version:** Aligned with kit v2.1 (2026-12-08; see [CHANGELOG](../CHANGELOG.md)). Skill semantics are authoritative in each `SKILL.md` / `skill.yaml`.

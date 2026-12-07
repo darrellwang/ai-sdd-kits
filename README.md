@@ -2,7 +2,7 @@
 
 > 中文：[中文](./README_cn.md)
 
-SDD Agent Kit (repository and plugin name `ai-sdd-kits`) is a spec-driven development kit for Cursor / CodeBuddy / Claude Code / GitHub Copilot. Docs are English by default. A Chinese copy uses `_cn` before the extension.
+SDD Agent Kit (repository and plugin name `ai-sdd-kits`) is a spec-driven development kit for Cursor / CodeBuddy / Claude Code / GitHub Copilot. Guides and READMEs are in English, each with a Chinese copy that adds `_cn` before the extension. Some parts are in Chinese only: each skill's `README.md`, the trigger `description` in each `SKILL.md`, the memo-box sample specs, the framework comparison, the maintenance notes, and the validator's messages.
 
 New here? Read the [5-minute quickstart](docs/quickstart.md).
 
@@ -13,9 +13,10 @@ New here? Read the [5-minute quickstart](docs/quickstart.md).
 | `skills/` | 12 installable skills (all prefixed `sdd-`) |
 | `agent/` | Standing instructions (`STANDING.md`, Chinese `STANDING_cn.md`, plus a Cursor rule) |
 | `scripts/` | `install.py`: install or upgrade the kit in a product repo |
-| `.claude-plugin/` | Claude Code plugin and marketplace manifests |
+| `.claude-plugin/` | Claude Code plugin and marketplace manifests; `plugin.json` holds the kit version |
+| `CHANGELOG.md` | Kit release history |
 | `samples/memo-box/` | Traceable local memo-inbox CLI sample (Go) |
-| `docs/` | Docs. English by default; Chinese files end in `_cn` |
+| `docs/` | Docs. English with a `_cn` Chinese copy; `sdd-frameworks-comparison.md` and `maintenance/` are Chinese only |
 
 ## Quick start
 
