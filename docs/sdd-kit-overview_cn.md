@@ -92,7 +92,7 @@ python3 scripts/install.py /path/to/app --ide cursor --lang cn   # cursor | code
 | `sdd-clarify` | 歧义分类与澄清（分类法唯一源） | `澄清规格 <path>` |
 | `sdd-prio` | 可选投入优先级 Band-A…F | `评定优先级 <path>` |
 
-`sdd-init` 会按技术栈复制 `code-style-guide/`（general / go / java / python / csharp / typescript / react）。
+`sdd-init` 会按技术栈复制 `code-style-guide/`（general / go / java / python / csharp / rust / typescript / react）。
 
 ## 完整生命周期
 

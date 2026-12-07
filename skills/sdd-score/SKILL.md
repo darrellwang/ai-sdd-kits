@@ -1,6 +1,6 @@
 ---
 name: sdd-score
-description: 对业务规格（BR）或工程规格（ER）进行 20 维度质量评分。当用户要求"评估规格质量"、"score this spec"、"给这份 spec 打分"、或作为 sdd-biz / sdd-derive 完成后的质量门禁时使用。按 5 大类 20 个维度逐项打分，≥90% 判定 Pass，70-89% 判定 Fix，<70% 判定 Rewrite，并输出按修复收益排序的改进清单。
+description: 对业务规格（BR）或工程规格（ER）进行 20 维度质量评分。当用户要求"评估规格质量"、"score this spec"、"给这份 spec 打分"、或作为 sdd-biz / sdd-derive 完成后的质量门禁时使用。按 5 大类 20 个维度逐项打分，≥90% 判定 Pass，70-89% 判定 Revise，<70% 判定 Rewrite，并输出按修复收益排序的改进清单。
 ---
 
 # Score a spec
@@ -18,7 +18,7 @@ Score a spec so the output is a fix list ordered by payoff, not a number for its
 2. Score all 20 dimensions from 0 to 5. **Every deduction cites a location** (section name or line). No impressionistic deductions. `[auto]`
 3. Total: `(sum of dimension scores / 100) × 100%`. `[auto]`
 4. Grade:
-   - `Go` (≥ 90%): pass. Move status to `in-review`. The user confirms before `ready`. This skill **does not write `ready`**.
+   - `Pass` (≥ 90%): move a `draft` BR or ER to `in-review`. This skill is the only writer of that move, including after an `sdd-heal` round. The user confirms before `ready`. This skill **does not write `ready`**.
    - `Revise` (70–89%): list what must be fixed and suggest `sdd-heal`.
    - `Rewrite` (< 70%): structural. Suggest re-interviewing the weak phases.
 5. Write the report. `[auto]`

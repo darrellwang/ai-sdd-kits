@@ -27,11 +27,12 @@ Run sdd-check
 ## 单独使用校验脚本
 
 ```bash
-python3 skills/sdd-check/scripts/validate-specs.py specs/
+# 在项目根目录运行；<skills> 为技能安装目录（.cursor/skills、.claude/skills 等）
+python3 <skills>/sdd-check/scripts/validate-specs.py specs/
 echo $?   # 0 = 通过；1 = 存在错误；2 = 用法错误
 ```
 
-脚本零外部依赖（仅标准库），可直接接入 CI。`--warn-only` 可让告警不影响退出码。
+脚本零外部依赖（仅标准库，Python 3.8+），可直接接入 CI。`--warn-only` 让 error 也不影响退出码（只报告）。
 
 ## 输出
 

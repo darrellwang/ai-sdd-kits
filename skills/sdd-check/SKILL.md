@@ -18,7 +18,8 @@ Answer the question `sdd-audit` does not: do the specs still agree with each oth
 ### Step 1: Deterministic check `[auto]`
 
 ```bash
-python3 scripts/validate-specs.py specs/
+# From the project root; <skills> is where the kit is installed (.cursor/skills, .claude/skills, ...)
+python3 <skills>/sdd-check/scripts/validate-specs.py specs/
 ```
 
 The script checks what a machine can decide: required frontmatter (a key left empty counts as missing), `status` / `artifact-kind` vocabularies, id shape, resolvable `sourced-from` / `owned-by` / delta `target` (one id each, not a list), existing `covers` / `verifies` targets, required sections, leftover placeholders, the `commit-range` shape on audit reports, and task dependencies in `build-plan.md`. A `depends-on` item must read `Task N.M` (or `none`) and name an existing task in the same or an earlier phase, with no cycles: `DEPENDS_UNPARSED` / `DEPENDS_BROKEN` / `DEPENDS_LATER_PHASE` / `DEPENDS_CYCLE`; duplicate or unreadable task headings are `TASK_DUPLICATE` / `TASK_HEAD_INVALID`. `--waves <build-plan.md>` prints the execution waves that `sdd-build` follows, and exits 1 with `NO_TASKS` when it finds no task.

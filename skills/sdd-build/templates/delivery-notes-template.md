@@ -1,7 +1,7 @@
 ---
 id: <story-id>-summary
 artifact-kind: implementation-summary
-status: done
+status: in-review
 owned-by: <story-id>
 created: <YYYY-MM-DD>
 updated: <YYYY-MM-DD>

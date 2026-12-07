@@ -67,12 +67,14 @@ Required proposal headings: `变更理由` or `Reason for change`, `影响面` o
    - Finished stories and tests.
    - Any conflict with `specs/non-negotiables.md`.
 4. Write delta files from `templates/delta-template.md`.
-5. Ask for approval. `status: draft` until then, then `in-review`.
+5. Set the proposal to `in-review` and ask for approval. On approval, the user's decision moves the proposal to `ready`. Each delta's frontmatter names its upstream in `target:`.
 
 ### Phase 2: IMPLEMENT
 
 1. Open a story with `sdd-slice`. `design.md` still `sourced-from`s the original ER. The AC map cites the **new AC ids** in the delta.
 2. Run `sdd-build` → `sdd-audit`. This skill does not redefine TDD or review.
+
+Until the archive merge, the parent ER does not define the new ACs yet. `sdd-check` reads open deltas (`status` not `done` / `cancelled`, `target:` naming the ER) and reports those ACs as `AC_PENDING_DELTA` (info), not `AC_ORPHAN`. That info is expected during this phase and disappears after ARCHIVE. An AC that is in neither the ER nor an open delta is still an error.
 
 ### Phase 3: ARCHIVE `[gate]`
 

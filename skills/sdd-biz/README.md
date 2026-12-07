@@ -36,7 +36,7 @@
 
 ## 完成后串联
 
-1. `sdd-score` — 20 维度评分（必做）；≥90% 推进至 `in-review`
+1. `sdd-score` — 20 维度评分（必做）；≥90% 时由 `sdd-score` 推进至 `in-review`
 2. `sdd-prio` — 战略优先级（**可选**，询问后执行；跳过写 `not-assessed`，不影响质量分）
 3. 未达标 → `sdd-heal`（最多 5 轮）
 4. `sdd-clarify` — 定稿前深度歧义扫描（可选）

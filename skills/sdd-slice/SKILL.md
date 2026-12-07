@@ -77,7 +77,7 @@ Write the TDD plan from `templates/build-plan-template.md`:
 - Each task is `Red (failing test first) → Green (smallest implementation) → Refactor`.
 - Each task has **`verifies: AC-NNN`**, matching the AC map in `design.md`.
 - Tasks in the same phase that do not touch the same files are marked **`[P]`**.
-- A task that needs only some earlier tasks says so: `- **depends-on**: Task 1.1` (or `none`). Without it, a task waits for every earlier task in its phase, and a run of `[P]` tasks waits for what came before the run. `depends-on` changes the wait for that one task only and may name tasks in the same or an earlier phase. Check the result with `python3 ../sdd-check/scripts/validate-specs.py --waves <build-plan.md>`.
+- A task that needs only some earlier tasks says so: `- **depends-on**: Task 1.1` (or `none`). Without it, a task waits for every earlier task in its phase, and a run of `[P]` tasks waits for what came before the run. `depends-on` changes the wait for that one task only and may name tasks in the same or an earlier phase. Check the result from the project root with `python3 <skills>/sdd-check/scripts/validate-specs.py --waves specs/stories/<story-id>/build-plan.md` (`<skills>` is where the kit is installed, such as `.cursor/skills`).
 - Each task's definition of done is: tests pass, and coverage meets `specs/acceptance-gates.md`. Do not copy threshold numbers into the plan.
 - End each phase with a checkpoint commit.
 

@@ -1,7 +1,7 @@
 ---
 id: <story-id>-review<-rN on a re-review>
 artifact-kind: audit-report
-status: done
+status: in-review
 owned-by: <story-id>
 commit-range: <start-sha>..<end-sha>
 re-review-of: <previous report id, or none>

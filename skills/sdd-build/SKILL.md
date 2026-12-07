@@ -12,6 +12,10 @@ Follow `build-plan.md` with TDD. Specs flow into code. Do not silently change co
 - `specs/stories/<story-id>/design.md` and `build-plan.md` (otherwise run `sdd-slice`).
 - `specs/acceptance-gates.md` (otherwise run `sdd-init`). Coverage thresholds come only from that file. This skill has no built-in numbers.
 
+## Start of the build
+
+Before the first task, set `status: in-review` in `design.md` and in the story's row of `specs/slice-registry.md`, and set `updated`. `[auto]` This skill owns that move and no other (see the status table in `sdd-init`).
+
 ## Loop for each task
 
 1. Mark the task `[~]`. `[auto]`
@@ -28,14 +32,15 @@ Follow `build-plan.md` with TDD. Specs flow into code. Do not silently change co
 Before a phase starts, get its waves from the plan. Do not work the order out by hand:
 
 ```bash
-python3 ../sdd-check/scripts/validate-specs.py --waves specs/stories/<story-id>/build-plan.md
+# From the project root; <skills> is where the kit is installed (.cursor/skills, .claude/skills, ...)
+python3 <skills>/sdd-check/scripts/validate-specs.py --waves specs/stories/<story-id>/build-plan.md
 ```
 
-The script path is relative to this skill's directory. A wave lists the tasks whose dependencies are done (from `[P]` marks and `depends-on` lines). Run the waves in order.
+A wave lists the tasks whose dependencies are done (from `[P]` marks and `depends-on` lines). Run the waves in order.
 
 - Tasks in one wave may run concurrently. If the agent can start subagents, give each one a task; subagents edit code and tests only, and the main agent commits each task after the wave, one commit per task. Without subagents, run the wave's tasks one by one.
 - After each wave, run the full test suite before the next wave.
-- If the script reports `DEPENDS_*`, stop and fix the plan with the user. Do not guess an order.
+- If the script reports any error (`DEPENDS_*`, `TASK_*`, `NO_TASKS`), stop and fix the plan with the user. Do not guess an order.
 
 ## When a phase finishes
 
@@ -95,10 +100,10 @@ Retries fix a red test. Convergence fixes a missing acceptance criterion.
 ## After implementation
 
 1. Walk the user through the architecture and demo each acceptance criterion. `[gate]`
-2. Write `delivery-notes.md` from `templates/delivery-notes-template.md`: what shipped, decisions, drift ledger, lessons, leftovers. `[auto]`
+2. Write `delivery-notes.md` from `templates/delivery-notes-template.md` (`status: in-review`): what shipped, decisions, drift ledger, lessons, leftovers. `[auto]`
 3. If `project.md`, `tech-stack.md`, or an architecture note is now stale, propose a diff and write it only after approval. `[gate]`
-4. Ask whether to `Archive` (move under `specs/stories/_archive/`), `Delete`, or `Skip`. `[gate]`
-5. Set the story to `done` in `specs/slice-registry.md`. `[auto]`
+4. Hand off: tell the user the next step is `Run sdd-audit for <story-id>`. **Do not set the story to `done`.** The story stays `in-review` until `sdd-audit` approves it. `[auto]`
+5. After the audit approves, ask whether to `Archive` (move under `specs/stories/_archive/`), `Delete`, or `Skip`. `[gate]`
 
 The summary template's required headings are `偏差记录` / `Drift record` and `收敛检查` / `Convergence check`.
 
@@ -114,4 +119,5 @@ The summary template's required headings are `偏差记录` / `Drift record` and
 - After Green, rerun the whole test file. A new test can pass while breaking an old one.
 - Read coverage per package, not only the total.
 - One task, one commit. A checkpoint commit does not replace a task commit.
+- Writing `done` at the end of a build skips the audit gate. Leave it to `sdd-audit`.
 - "I'll just follow the ER" is SPEC-SPLIT, not LOCAL. If `design.md` and the ER disagree and you code the ER, stop and record it. Logging that as LOCAL is the usual misuse of this protocol.

@@ -40,13 +40,14 @@ Run sdd-init
 |--------|----------|------|
 | 通用 | `general.md` | 语言无关原则 |
 | Java | `java.md` | Google Java Style Guide + Spring 企业实践 |
-| Pass | `go.md` | Effective Go / gofmt 惯例 |
+| Go | `go.md` | Effective Go / gofmt 惯例 |
 | Python | `python.md` | Google Python Style Guide + pylint |
 | C# | `csharp.md` | Microsoft .NET Coding Conventions + ASP.NET Core |
+| Rust | `rust.md` | Rust API Guidelines + rustfmt / clippy |
 | TypeScript | `typescript.md` | strict 模式 + ESLint/Prettier 主流实践 |
 | React | `react.md` | react.dev 官方 Rules of React + Hooks 规则 |
 
-多语言项目（如 Java 后端 + React 前端）按技术栈组合复制多份。
+多语言项目（如 Java 后端 + React 前端）按技术栈组合复制多份。选“其他”的技术栈只复制 `general.md`，并询问是否起草一份对应指南。
 
 ## 使用示例
 

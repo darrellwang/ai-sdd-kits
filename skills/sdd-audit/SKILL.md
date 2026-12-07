@@ -85,10 +85,19 @@ Required headings: `总体结论` or `Overall verdict`, and `处理记录` or `R
 
 While a Critical or High is open:
 
-1. The verdict is `REQUEST_CHANGES`. Do not set the story to `done`.
+1. The verdict is `REQUEST_CHANGES`. Do not set the story to `done`. The report stays `in-review`.
 2. After the fix, review again. Set `re-review-of` to the previous report id.
 3. The new report lists each previously open item and how it closed.
-4. Update `slice-registry.md` to `done` only on `APPROVE` or `APPROVE_WITH_COMMENTS` with no open Critical or High.
+
+## Closing the story
+
+This skill is the only writer of a story's `done` (see the status table in `sdd-init`). On `APPROVE` or `APPROVE_WITH_COMMENTS` with no open Critical or High: `[auto]`
+
+1. Set `status: done` and today's `updated` on `design.md`, `build-plan.md`, `delivery-notes.md`, `audit-report.md`, and `runtime-env.md` if it exists.
+2. Set the story's row in `specs/slice-registry.md` to `done`.
+3. If every story of the parent ER is now `done`, say that the ER can move to `done` (`sdd-check` reports it as `STATUS_PROMOTABLE`). Do not move the ER yourself.
+
+On any other verdict, leave every status as it is.
 
 ## Severity
 

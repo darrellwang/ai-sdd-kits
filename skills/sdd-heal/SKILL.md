@@ -23,7 +23,7 @@ This skill repairs both BRs and ERs, the same set `sdd-score` can score.
 3. Show the round's diff. Write the file after confirmation and set `updated`. `[gate]`
 4. Run `sdd-score` again. `[auto]`
 5. Decide:
-   - ≥ 90%: move to `in-review`. The user confirms before `ready`. This skill **does not write `ready`**. Summarize and stop.
+   - ≥ 90%: the `sdd-score` run in step 4 has moved the spec to `in-review`. This skill **does not write `status`**. Summarize and stop.
    - < 90% and rounds used < 5: next round.
    - 5 rounds: stop. List the remaining gaps and what a person should do.
 

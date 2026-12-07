@@ -57,7 +57,7 @@ Ids are never reused. A removed item keeps its id and is marked removed.
 ## After the draft
 
 1. `sdd-score` (required). `[auto]`
-   - ≥ 90%: set `in-review`. The user confirms before `ready`.
+   - ≥ 90%: `sdd-score` moves the BR to `in-review`. This skill writes `draft` only. The user confirms before `ready`.
    - < 90%: suggest `sdd-heal` (at most 5 rounds).
 2. `sdd-prio` (optional). `[gate]`
    - Ask. It matters when several BRs compete. A single BR can skip it.

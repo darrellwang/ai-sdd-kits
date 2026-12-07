@@ -38,6 +38,8 @@ Run sdd-audit for <story-id>
 
 存在未修复的 Critical/High 时，结论必须为 `REQUEST_CHANGES`，Story **不得**置为 `done`；修复后发起复评，新报告的 `re-review-of` 指向上一轮。
 
+本 Skill 是 Story `done` 的**唯一写入者**：结论为 `APPROVE` / `APPROVE_WITH_COMMENTS` 且无未关闭的 Critical/High 时，把 `design.md`、`build-plan.md`、`delivery-notes.md`、`audit-report.md`（及 `runtime-env.md`）与 `slice-registry.md` 中该行一起置为 `done`；其他结论一律不动状态。
+
 ## 前置条件
 
 - `design.md` 第 5 节存在可逐条核对的 AC 映射表（缺失则中止）

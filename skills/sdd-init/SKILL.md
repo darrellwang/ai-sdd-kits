@@ -111,11 +111,13 @@ Use `templates/acceptance-gates-template.md`.
 | Go | `go.md` |
 | Python | `python.md` |
 | C# | `csharp.md` |
+| Rust | `rust.md` |
 | TypeScript | `typescript.md` |
 | React (including Next.js) | `typescript.md` + `react.md` |
 
 2. Copy them to `specs/code-style-guide/` and ask whether to trim them.
 3. A multi-language repo copies every match.
+4. A stack with no guide here ("other") gets `general.md` only. Say so, and offer to draft a guide for it with the user: `sdd-audit` treats a style breach as High, so the guide must exist before it can be enforced.
 
 ### Step 8: Specs directory `[auto]`
 
@@ -132,9 +134,11 @@ specs/
 ├── stories/                    # slices; sdd-slice
 ├── changes/                    # deltas; sdd-revise
 │   └── _archive/
-├── slice-registry.md
+├── slice-registry.md           # from templates/slice-registry-template.md
 └── setup_state.json
 ```
+
+Write `specs/slice-registry.md` from `templates/slice-registry-template.md` with today's date. `sdd-slice` appends rows; `sdd-build` and `sdd-audit` update the Status column.
 
 Ask whether to copy `sdd-check`'s validator to `specs/scripts/validate-specs.py` for CI.
 
@@ -151,13 +155,15 @@ Ask whether to copy `sdd-check`'s validator to `specs/scripts/validate-specs.py`
 |-----|-------------------|-------------------|--------------|-------------|
 | setup docs (`project.md` and the rest) | user confirms the draft | user accepts | project archived | explicit user instruction |
 | BR | `sdd-score` ≥ 90% | user confirms | every child ER is done | explicit user instruction |
-| ER | user starts review after `sdd-derive` | user confirms | every child story is done | explicit user instruction |
-| story (`design.md`) | `sdd-build` starts | — | `sdd-audit` APPROVE with no open Critical/High | explicit user instruction |
-| plan / summary / audit-report | — | — | follows the owning story | follows the owning story |
-| change proposal | proposal ready for review | user approves | archive merge finished | user rejects |
+| ER | `sdd-score` ≥ 90% | user confirms | every child story is done | explicit user instruction |
+| story (`design.md` and its `slice-registry.md` row) | `sdd-build` starts the first task | — | `sdd-audit` APPROVE / APPROVE_WITH_COMMENTS with no open Critical/High | explicit user instruction |
+| plan / summary / audit-report / runtime-env | written as `draft` (plan) or `in-review` (summary, report) | — | `sdd-audit`, together with the story | follows the owning story |
+| change proposal | `sdd-revise` asks for approval | user approves | `sdd-revise` archive merge finished | user rejects |
 
-- `sdd-biz` writes `draft` only. It does not set `ready`. The score gate and the user move the status.
+- `sdd-biz` and `sdd-derive` write `draft` only. `sdd-heal` repairs text and does not write `status`; the `sdd-score` run that follows it moves the status.
+- `sdd-build` never writes `done`. Only `sdd-audit` does, so a story cannot be done without a passing audit.
 - `cancelled` has one writer: an explicit user instruction. No skill cancels a document on its own.
+- `sdd-check` reports a child that is `ready` or `done` while its parent is not yet `ready`, and a live child under a `cancelled` parent (`STATUS_CONFLICT`).
 
 ## Pitfalls
 

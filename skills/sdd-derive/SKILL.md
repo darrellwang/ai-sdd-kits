@@ -47,6 +47,7 @@ Every FR belongs to exactly one phase.
 4. Acceptance scenarios are Gherkin (Given/When/Then) and each one is independently decidable. A complex item may also use an EARS sentence. See `references/ears-guide.md`.
 5. Frontmatter: `sourced-from: <BZ-ID>`.
 6. Fill the coverage-check section. Show the draft, then write `status: draft` after confirmation.
+7. Next step: `sdd-score` on the ER. At ≥ 90% it moves the ER to `in-review`; this skill writes `draft` only.
 
 The template uses English headings (Engineering goal, Functional specification, Acceptance criteria, Coverage check). The validator also accepts the Chinese aliases. Use one language in a document.
 
