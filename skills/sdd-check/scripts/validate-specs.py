@@ -55,7 +55,11 @@ REQUIRED_FIELDS = {
     "audit-report": ["id", "artifact-kind", "status", "created", "owned-by", "commit-range"],
     "runtime-env": ["id", "artifact-kind", "status", "created", "owned-by"],
     "change-proposal": ["id", "artifact-kind", "status", "created", "affects"],
+    "change-delta": ["id", "artifact-kind", "status", "created", "target"],
 }
+
+# Relation fields that name exactly one upstream document.
+SINGLE_ID_FIELDS = ("sourced-from", "owned-by", "target")
 
 # Each entry is one required section. Any alias (Chinese or English) satisfies it.
 REQUIRED_SECTIONS = {
@@ -115,11 +119,15 @@ AC_TAG = re.compile(r"\[(AC-\d+)\]")
 COVERS_INLINE = re.compile(r"covers[:：]\s*([A-Za-z]+-\d+)")
 VERIFIES_INLINE = re.compile(r"verifies\*{0,2}[:：]\s*([A-Za-z0-9,\s-]+)")
 ITEM_ID = re.compile(r"^(FR|NFR|SC|ENQ|AC)-\d+$")
-PHASE_HEAD = re.compile(r"^##\s+Phase\s+(\d+)", re.IGNORECASE)
-TASK_HEAD = re.compile(r"^###\s+Task\s+(\d+\.\d+)(.*)$", re.IGNORECASE)
-DEPENDS_LINE = re.compile(r"depends-on\*{0,2}\s*[:：]\s*(.*)$", re.IGNORECASE)
-TASK_REF = re.compile(r"(\d+\.\d+)")
+PHASE_HEAD = re.compile(r"^##\s+(?:Phase|阶段)\s*(\d+)", re.IGNORECASE)
+TASK_HEAD = re.compile(r"^#{3,4}\s+(?:Task|任务)\s*(\d+\.\d+)(.*)$", re.IGNORECASE)
+TASK_LIKE_HEAD = re.compile(r"^#{2,6}\s+(?:Task|任务)(?![A-Za-z])", re.IGNORECASE)
+DEPENDS_LINE = re.compile(r"^(?:[-*+]\s+)?\*{0,2}depends-on\*{0,2}\s*[:：]\s*(.*)$", re.IGNORECASE)
+DEPENDS_ITEM = re.compile(r"^(?:Task|任务)?\s*(\d+\.\d+)$", re.IGNORECASE)
+DEPENDS_SPLIT = re.compile(r"\s*(?:[,，、;；]|\band\b)\s*", re.IGNORECASE)
+DEPENDS_NOTE = re.compile(r"[（(][^）)]*[）)]")
 NO_DEPS = {"none", "无", "-", ""}
+COMMIT_RANGE = re.compile(r"^[0-9a-f]{7,40}\.\.[0-9a-f]{7,40}$", re.IGNORECASE)
 
 
 @dataclass
@@ -250,6 +258,10 @@ def collect_items(doc: Doc) -> None:
             for token in re.findall(r"AC-\d+", m.group(1)):
                 add(refs, "AC", token)
 
+    elif dt == "change-delta":
+        for tag in AC_TAG.findall(doc.body):
+            add(defines, "AC", tag)
+
     doc.defines, doc.covers, doc.refs = defines, covers, refs
 
 
@@ -315,9 +327,28 @@ def check_frontmatter(doc: Doc, out: list[Finding]) -> None:
             )
         )
 
+    # `key:` with nothing after it parses as an empty list; that is as missing as no key at all.
     for key in REQUIRED_FIELDS.get(dt, []):
-        if key not in doc.meta or doc.meta[key] == "":
-            out.append(Finding("error", "FM_FIELD_MISSING", doc.rel, f"缺少必备字段 '{key}'"))
+        if doc.meta.get(key) in (None, "", []):
+            out.append(Finding("error", "FM_FIELD_MISSING", doc.rel, f"缺少必备字段 '{key}'（或值为空）"))
+
+    for key in SINGLE_ID_FIELDS:
+        if isinstance(doc.meta.get(key), list) and doc.meta[key]:
+            out.append(
+                Finding("error", "FM_FIELD_INVALID", doc.rel, f"字段 '{key}' 只能是单个 id，不能是列表")
+            )
+
+    if dt == "audit-report":
+        commit_range = doc.meta.get("commit-range")
+        if isinstance(commit_range, str) and commit_range and not COMMIT_RANGE.match(commit_range):
+            out.append(
+                Finding(
+                    "warning",
+                    "COMMIT_RANGE_FORMAT",
+                    doc.rel,
+                    f"commit-range '{commit_range}' 不是 <sha>..<sha>（7–40 位十六进制）",
+                )
+            )
 
     if dt == "business-requirement" and "sourced-from" in doc.meta:
         out.append(
@@ -349,7 +380,7 @@ def check_frontmatter(doc: Doc, out: list[Finding]) -> None:
 def heading_has(headings: str, alias: str) -> bool:
     """True when a heading line contains this alias.
 
-    Chinese aliases match by substring. English aliases match as whole words.
+    Chinese aliases match by substring. English aliases match as whole words, ignoring case.
     A heading that is only "Out of Scope" does not satisfy "Scope".
     """
     for line in headings.split("\n"):
@@ -363,13 +394,25 @@ def heading_has(headings: str, alias: str) -> bool:
             if alias in line:
                 return True
             continue
-        if re.search(rf"(?<![A-Za-z]){re.escape(alias)}(?![A-Za-z])", line):
+        if re.search(rf"(?i)(?<![A-Za-z]){re.escape(alias)}(?![A-Za-z])", line):
             return True
     return False
 
 
+def outside_fences(body: str) -> list[str]:
+    lines: list[str] = []
+    fence = False
+    for line in body.split("\n"):
+        if line.lstrip().startswith(("```", "~~~")):
+            fence = not fence
+            continue
+        if not fence:
+            lines.append(line)
+    return lines
+
+
 def check_sections(doc: Doc, out: list[Finding]) -> None:
-    headings = "\n".join(line for line in doc.body.split("\n") if line.startswith("#"))
+    headings = "\n".join(line for line in outside_fences(doc.body) if line.startswith("#"))
     for aliases in REQUIRED_SECTIONS.get(doc.doc_type, []):
         if any(heading_has(headings, alias) for alias in aliases):
             continue
@@ -442,8 +485,28 @@ def check_relations(docs: list[Doc], index: dict, out: list[Finding]) -> None:
                     )
                 )
 
+        target_id = doc.meta.get("target")
+        if dt == "change-delta" and isinstance(target_id, str) and target_id and target_id not in index:
+            out.append(
+                Finding("error", "LINK_BROKEN", doc.rel, f"target '{target_id}' 指向不存在的文档")
+            )
+
+
+def pending_delta_acs(docs: list[Doc]) -> dict:
+    """ACs that open (not yet archived) change deltas add to each target ER: target id -> {AC: delta path}."""
+    pending: dict = {}
+    for doc in docs:
+        if doc.doc_type != "change-delta" or str(doc.meta.get("status", "")) in ("done", "cancelled"):
+            continue
+        target = doc.meta.get("target")
+        if isinstance(target, str) and target:
+            for ac in doc.defines.get("AC", set()):
+                pending.setdefault(target, {})[ac] = doc.rel
+    return pending
+
 
 def check_item_coverage(docs: list[Doc], index: dict, out: list[Finding]) -> None:
+    pending = pending_delta_acs(docs)
     for doc in docs:
         dt = doc.doc_type
 
@@ -495,8 +558,20 @@ def check_item_coverage(docs: list[Doc], index: dict, out: list[Finding]) -> Non
             parent = index.get(str(doc.meta.get("sourced-from", "")))
             parent_acs = parent.defines.get("AC", set()) if parent else set()
             local_acs = doc.defines.get("AC", set())
+            parent_pending = pending.get(parent.doc_id, {}) if parent else {}
             for ac in sorted(doc.refs.get("AC", set())):
-                if ac not in parent_acs and ac not in local_acs:
+                if ac in parent_acs or ac in local_acs:
+                    continue
+                if ac in parent_pending:
+                    out.append(
+                        Finding(
+                            "info",
+                            "AC_PENDING_DELTA",
+                            doc.rel,
+                            f"{ac} 来自未归档的变更 {parent_pending[ac]}，归档合并后进入 {parent.doc_id}",
+                        )
+                    )
+                else:
                     out.append(
                         Finding(
                             "error",
@@ -532,14 +607,37 @@ class PlanTask:
     phase: int
     parallel: bool             # heading carries [P]
     depends: list | None       # explicit depends-on ids; None = implicit
+    unparsed: list = field(default_factory=list)  # depends-on items that are not a task id
+
+
+def parse_depends(value: str) -> tuple[list | None, list]:
+    """depends-on 的值 -> (依赖的 Task id 列表, 无法解析的项)。
+
+    括号里的说明会被去掉。只要有一项无法解析，依赖就按"未写 depends-on"处理（等本 Phase 前面所有 Task），
+    宁可少并行，也不能把有依赖的 Task 排进同一波。
+    """
+    value = DEPENDS_NOTE.sub("", value).strip().strip("`").strip()
+    if value.lower() in NO_DEPS:
+        return [], []
+    refs, unparsed = [], []
+    for item in DEPENDS_SPLIT.split(value):
+        item = item.strip().strip("`*").strip()
+        if not item:
+            continue
+        m = DEPENDS_ITEM.match(item)
+        if m:
+            refs.append(m.group(1))
+        else:
+            unparsed.append(item)
+    return (None if unparsed else refs), unparsed
 
 
 def parse_plan_tasks(body: str) -> list[PlanTask]:
-    """读取 build-plan 中的 Task 标题、[P] 标记与 depends-on 行。"""
+    """读取 build-plan 中的 Task 标题、[P] 标记与 depends-on 行（代码围栏内的内容不算）。"""
     tasks: list[PlanTask] = []
     phase = 0
     current = None
-    for line in body.split("\n"):
+    for line in outside_fences(body):
         text = line.strip()
         m = PHASE_HEAD.match(text)
         if m:
@@ -551,10 +649,9 @@ def parse_plan_tasks(body: str) -> list[PlanTask]:
             current = PlanTask(m.group(1), phase or int(m.group(1).split(".")[0]), "[P]" in label, None)
             tasks.append(current)
             continue
-        m = DEPENDS_LINE.search(text)
-        if m and current is not None and text.startswith("-"):
-            value = m.group(1).strip().strip("`")
-            current.depends = [] if value.lower() in NO_DEPS else TASK_REF.findall(value)
+        m = DEPENDS_LINE.match(text)
+        if m and current is not None:
+            current.depends, current.unparsed = parse_depends(m.group(1))
     return tasks
 
 
@@ -565,8 +662,23 @@ def analyse_plan(tasks: list[PlanTask]) -> tuple[list[dict], list[tuple[str, str
     连续的 [P] Task 一起等这一串 [P] 之前的所有 Task。depends-on 只替换该 Task 自己的等待对象。
     Phase 之间按顺序执行，所以依赖更早 Phase 的 Task 视为已满足。
     """
-    by_id = {t.id: t for t in tasks}
     issues: list[tuple[str, str]] = []
+    unique: list[PlanTask] = []
+    for t in tasks:
+        if any(u.id == t.id for u in unique):
+            issues.append(("TASK_DUPLICATE", f"Task {t.id} 重复出现；后出现的那个被忽略，请重新编号"))
+            continue
+        unique.append(t)
+        if t.unparsed:
+            issues.append(
+                (
+                    "DEPENDS_UNPARSED",
+                    f"Task {t.id} 的 depends-on 无法解析：{', '.join(t.unparsed)}"
+                    "（应写 'Task N.M'，多个用逗号分隔，或写 none）；暂按默认顺序等待",
+                )
+            )
+    tasks = unique
+    by_id = {t.id: t for t in tasks}
     deps: dict = {}
     phases = sorted({t.phase for t in tasks})
     for ph in phases:
@@ -618,44 +730,69 @@ def plan_waves(tasks: list[PlanTask]) -> list[dict]:
     return analyse_plan(tasks)[0]
 
 
+def plan_report(body: str) -> tuple[list[dict], list[tuple[str, str]]]:
+    """波次与问题清单：依赖问题、认不出的 Task 标题，以及一个 Task 都没有（NO_TASKS）。"""
+    tasks = parse_plan_tasks(body)
+    phases, issues = analyse_plan(tasks)
+    for line in outside_fences(body):
+        text = line.strip()
+        if TASK_LIKE_HEAD.match(text) and not TASK_HEAD.match(text):
+            issues.append(("TASK_HEAD_INVALID", f"认不出的 Task 标题：'{text}'（应为 '### Task N.M: 标题'）"))
+    if not tasks:
+        issues.append(("NO_TASKS", "没有识别到任何 Task（应为 '## Phase N' 下的 '### Task N.M: 标题'）"))
+    return phases, issues
+
+
 def check_plan_dependencies(rel: str, body: str, out: list[Finding]) -> None:
-    for code, message in analyse_plan(parse_plan_tasks(body))[1]:
-        out.append(Finding("error", code, rel, message))
+    for code, message in plan_report(body)[1]:
+        if code == "NO_TASKS":
+            out.append(Finding("warning", "PLAN_NO_TASKS", rel, message))
+        else:
+            out.append(Finding("error", code, rel, message))
 
 
 def check_status_consistency(docs: list[Doc], index: dict, out: list[Finding]) -> None:
-    children: dict = {}
-    for doc in docs:
-        parent_id = doc.meta.get("sourced-from")
-        if isinstance(parent_id, str) and parent_id in index:
-            children.setdefault(parent_id, []).append(doc)
+    """父子状态矛盾。
 
-    for parent_id, kids in children.items():
+    子文档包括 sourced-from 的下游（ER、Story）与 owned-by 的 Story 内部制品（plan / summary / audit）。
+    子为 ready / done 而父还没到 ready，或父已 cancelled 而子没有，都是矛盾。
+    "可推进为 done"只看 sourced-from 的下游：Story 的 done 由 sdd-audit 决定，不由内部制品决定。
+    """
+    derived: dict = {}
+    owned: dict = {}
+    for doc in docs:
+        for key, bucket in (("sourced-from", derived), ("owned-by", owned)):
+            parent_id = doc.meta.get(key)
+            if isinstance(parent_id, str) and parent_id in index:
+                bucket.setdefault(parent_id, []).append(doc)
+
+    for parent_id in sorted(set(derived) | set(owned)):
         parent = index[parent_id]
-        prank = STATUS_RANK.get(str(parent.meta.get("status", "")), 0)
         parent_status = str(parent.meta.get("status", ""))
-        for kid in kids:
+        prank = STATUS_RANK.get(parent_status, 0)
+        for kid in derived.get(parent_id, []) + owned.get(parent_id, []):
             kid_status = str(kid.meta.get("status", ""))
-            if parent_status == "cancelled" and kid_status != "cancelled":
+            if parent_status == "cancelled":
+                if kid_status != "cancelled":
+                    out.append(
+                        Finding(
+                            "warning",
+                            "STATUS_CONFLICT",
+                            kid.rel,
+                            f"上游 {parent_id} 已 cancelled，下游状态仍为 '{kid_status}'",
+                        )
+                    )
+                continue
+            if STATUS_RANK.get(kid_status, 0) >= 2 and prank < 2:
                 out.append(
                     Finding(
                         "warning",
                         "STATUS_CONFLICT",
                         kid.rel,
-                        f"上游 {parent_id} 已 cancelled，下游状态仍为 '{kid_status}'",
+                        f"下游状态 '{kid_status}' 超前于上游 {parent_id} 的 '{parent_status}'",
                     )
                 )
-            krank = STATUS_RANK.get(str(kid.meta.get("status", "")), 0)
-            if prank == 0 and krank >= 2:
-                out.append(
-                    Finding(
-                        "warning",
-                        "STATUS_CONFLICT",
-                        kid.rel,
-                        f"下游状态 '{kid.meta.get('status')}' 超前于上游 {parent_id} 的 "
-                        f"'{parent.meta.get('status')}'",
-                    )
-                )
+        kids = derived.get(parent_id, [])
         if (
             parent_status != "cancelled"
             and kids
@@ -709,7 +846,7 @@ def run(root: str) -> list[Finding]:
 def print_waves(path: str, as_json: bool) -> int:
     with open(path, encoding="utf-8") as handle:
         _, body, _ = parse_frontmatter(handle.read())
-    phases, issues = analyse_plan(parse_plan_tasks(body))
+    phases, issues = plan_report(body)
     if as_json:
         print(json.dumps({"phases": phases, "errors": [{"code": c, "message": m} for c, m in issues]},
                          ensure_ascii=False, indent=2))

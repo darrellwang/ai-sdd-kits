@@ -21,7 +21,9 @@ Answer the question `sdd-audit` does not: do the specs still agree with each oth
 python3 scripts/validate-specs.py specs/
 ```
 
-The script checks what a machine can decide: required frontmatter, `status` / `artifact-kind` vocabularies, id shape, resolvable `sourced-from` / `owned-by`, existing `covers` / `verifies` targets, required sections, leftover placeholders, and task dependencies in `build-plan.md` (`depends-on` must name an existing task in the same or an earlier phase, with no cycles: `DEPENDS_BROKEN` / `DEPENDS_LATER_PHASE` / `DEPENDS_CYCLE`). `--waves <build-plan.md>` prints the execution waves that `sdd-build` follows. A `cancelled` parent with a child that is not `cancelled` is `STATUS_CONFLICT` (warning).
+The script checks what a machine can decide: required frontmatter (a key left empty counts as missing), `status` / `artifact-kind` vocabularies, id shape, resolvable `sourced-from` / `owned-by` / delta `target` (one id each, not a list), existing `covers` / `verifies` targets, required sections, leftover placeholders, the `commit-range` shape on audit reports, and task dependencies in `build-plan.md`. A `depends-on` item must read `Task N.M` (or `none`) and name an existing task in the same or an earlier phase, with no cycles: `DEPENDS_UNPARSED` / `DEPENDS_BROKEN` / `DEPENDS_LATER_PHASE` / `DEPENDS_CYCLE`; duplicate or unreadable task headings are `TASK_DUPLICATE` / `TASK_HEAD_INVALID`. `--waves <build-plan.md>` prints the execution waves that `sdd-build` follows, and exits 1 with `NO_TASKS` when it finds no task.
+
+Status conflicts (`STATUS_CONFLICT`, warning) cover both `sourced-from` children and the `owned-by` artifacts of a story: a child that is `ready` or `done` while its parent is not yet `ready`, and a live child under a `cancelled` parent. An AC that a story maps but its parent ER does not define yet is `AC_ORPHAN` (error), unless an open change delta whose `target` is that ER adds it: then it is `AC_PENDING_DELTA` (info) until `sdd-revise` archives the change.
 
 Required section headings may be Chinese or English. One of the aliases is enough for each section:
 
@@ -35,7 +37,7 @@ Required section headings may be Chinese or English. One of the aliases is enoug
 | audit-report | 总体结论 / Overall verdict; 处理记录 / Resolution log |
 | change-proposal | 变更理由 / Reason for change; 影响面 / Impact; Delta |
 
-A heading that only says "Out of Scope" does not count as Scope. Use one language inside a single document.
+English aliases ignore case (`Acceptance Criteria` matches). Headings inside fenced code blocks do not count. A heading that only says "Out of Scope" does not count as Scope. Use one language inside a single document.
 
 Frontmatter subset: `key: value` scalars (optional single or double quotes) and `key:` followed by `- item` lists. Inline lists, nested maps, and `|` / `>` blocks are `FM_UNSUPPORTED` (warning). That field is ignored and then reported as missing if it was required.
 
