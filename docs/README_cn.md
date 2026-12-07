@@ -30,4 +30,6 @@ SDD Agent Kit 文档默认是英文。有中文版时，文件名在扩展名前
 python3 skills/sdd-check/scripts/check-doc-pairs.py
 ```
 
-比对英文文档和对应 `_cn` 文件的标题层级。代码块里的标题不计入。层级不一致则失败。
+在套件仓库根目录运行。比对英文文档和对应 `_cn` 文件的标题层级。代码块里的标题不计入。层级不一致、`_cn` 文件缺少英文原件、或一对都没找到，都会失败。
+
+维护记录（中文，不在阅读顺序里）放在 [maintenance/](./maintenance/)，例如 [2026-12 全量复核与修复计划](./maintenance/2026-12-review-fix-plan.md)。

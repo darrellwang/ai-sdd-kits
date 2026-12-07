@@ -43,14 +43,16 @@ Run sdd-init
 ## 校验样例
 
 ```bash
+# 在套件仓库根目录
 python3 skills/sdd-check/scripts/validate-specs.py samples/memo-box/specs
 python3 skills/sdd-check/scripts/test_validate_specs.py
 python3 skills/sdd-check/scripts/check-doc-pairs.py
+python3 skills/sdd-check/scripts/test_check_doc_pairs.py
 python3 scripts/test_install.py
 cd samples/memo-box && go test ./... -cover
 ```
 
-`check-doc-pairs.py` 比对英文文档和对应 `_cn` 文件的标题层级（代码块里的标题不算）。层级不一致就失败。
+`check-doc-pairs.py` 比对当前目录（或传入的目录）下英文文档和对应 `_cn` 文件的标题层级（代码块里的标题不算）。层级不一致、`_cn` 文件缺少英文原件、或一对都没找到，都会失败。CI 在每次推送时运行以上全部命令（`.github/workflows/ci.yml`）。
 
 ## 提交说明
 

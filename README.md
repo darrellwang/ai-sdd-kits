@@ -43,14 +43,16 @@ Full steps: [docs/sdd-kit-usage-guide.md](docs/sdd-kit-usage-guide.md).
 ## Validate the sample
 
 ```bash
+# From the kit repo root
 python3 skills/sdd-check/scripts/validate-specs.py samples/memo-box/specs
 python3 skills/sdd-check/scripts/test_validate_specs.py
 python3 skills/sdd-check/scripts/check-doc-pairs.py
+python3 skills/sdd-check/scripts/test_check_doc_pairs.py
 python3 scripts/test_install.py
 cd samples/memo-box && go test ./... -cover
 ```
 
-`check-doc-pairs.py` compares heading levels of each English doc and its `_cn` copy. Headings inside fenced code blocks are ignored. A mismatch fails the check.
+`check-doc-pairs.py` compares heading levels of each English doc and its `_cn` copy under the current directory (or the directory you pass). Headings inside fenced code blocks are ignored. A mismatch, a `_cn` file with no English original, or finding no pair at all fails the check. CI runs all of these on every push (`.github/workflows/ci.yml`).
 
 ## Commit messages
 

@@ -30,4 +30,6 @@ The frameworks comparison is a point-in-time design note. It is not part of the 
 python3 skills/sdd-check/scripts/check-doc-pairs.py
 ```
 
-Compares heading levels of each English doc and its `_cn` copy. Headings inside fenced code blocks are ignored. A mismatch fails the check.
+Run it from the kit repo root. It compares heading levels of each English doc and its `_cn` copy. Headings inside fenced code blocks are ignored. A mismatch, a `_cn` file with no English original, or finding no pair fails the check.
+
+Maintenance records (Chinese, not part of the reading order) live in [maintenance/](./maintenance/), for example the [2026-12 review and fix plan](./maintenance/2026-12-review-fix-plan.md).
