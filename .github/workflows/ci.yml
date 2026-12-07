@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    name: scripts (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.8 is the oldest version the kit's scripts support.
+        python: ["3.8", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Python ${{ matrix.python }}
+        run: uv python install ${{ matrix.python }}
+      - name: Script tests
+        env:
+          PY: uv run --no-project --python ${{ matrix.python }} python
+        run: |
+          $PY scripts/test_install.py
+          $PY skills/sdd-check/scripts/test_validate_specs.py
+          $PY skills/sdd-check/scripts/test_check_doc_pairs.py
+      - name: Sample specs and doc pairs
+        env:
+          PY: uv run --no-project --python ${{ matrix.python }} python
+        run: |
+          $PY skills/sdd-check/scripts/validate-specs.py samples/memo-box/specs
+          $PY skills/sdd-check/scripts/validate-specs.py --waves samples/memo-box/specs/stories/EN-CORE-001-memo-lifecycle/build-plan.md
+          $PY skills/sdd-check/scripts/check-doc-pairs.py
+
+  memo-box:
+    name: memo-box (Go)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: samples/memo-box
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: samples/memo-box/go.mod
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "gofmt needed:"; echo "$unformatted"; exit 1
+          fi
+      - run: go vet ./...
+      - run: go test ./... -count=1 -cover
