@@ -4,14 +4,14 @@ artifact-kind: engineering-requirement
 status: done
 sourced-from: BZ-00001
 created: 2026-07-20
-updated: 2026-11-04
+updated: 2026-12-08
 ---
 
-# EN-CORE-001: 任务生命周期核心命令
+# EN-CORE-001: memo 生命周期核心命令
 
 ## 1. 工程目标
 
-实现 BZ-00001 的 FR-001 ~ FR-004：提供 `start` / `stop` / `status` 三个子命令，完成任务的创建、状态流转与查询，并以本地 JSON 文件作为唯一持久化存储。
+实现 BZ-00001 的 FR-001 ~ FR-004：提供 `start` / `stop` / `status` 三个子命令，完成 memo 的创建、状态流转与查询，并以本地 JSON 文件作为唯一持久化存储。
 
 ## 2. 范围
 
@@ -62,38 +62,38 @@ updated: 2026-11-04
 ## 6. 验收标准（Gherkin）
 
 ```gherkin
-Feature: 任务生命周期核心命令
+Feature: memo 生命周期核心命令
 
   # covers: ENQ-001
-  Scenario: [AC-001] 首次开始任务
+  Scenario: [AC-001] 首次开始 memo
     Given 状态文件不存在
     When 执行 "memobox start buy-milk"
     Then 退出码为 0，输出包含 "started \"buy-milk\""
-    And 状态文件中该任务为 running 且记录 StartedAt
+    And 状态文件中该 memo 为 running 且记录 StartedAt
 
   # covers: ENQ-001
-  Scenario: [AC-002] 重复开始同名任务被拒绝
-    Given 任务 "buy-milk" 处于 running
+  Scenario: [AC-002] 重复开始同名 memo 被拒绝
+    Given memo "buy-milk" 处于 running
     When 执行 "memobox start buy-milk"
     Then 退出码为 1，错误输出包含 "already running"
-    And 状态文件中该任务 StartedAt 不变
+    And 状态文件中该 memo 的 StartedAt 不变
 
   # covers: ENQ-002
-  Scenario: [AC-003] 停止运行中的任务
-    Given 任务 "buy-milk" 处于 running
+  Scenario: [AC-003] 停止运行中的 memo
+    Given memo "buy-milk" 处于 running
     When 执行 "memobox stop buy-milk"
     Then 退出码为 0，输出包含 "stopped"
-    And 状态文件中该任务为 stopped 且记录 StoppedAt
+    And 状态文件中该 memo 为 stopped 且记录 StoppedAt
 
   # covers: ENQ-002
-  Scenario: [AC-004] 停止不存在的任务
-    Given 状态文件为空
+  Scenario: [AC-004] 停止不存在的 memo
+    Given 状态文件不存在（尚无任何 memo）
     When 执行 "memobox stop ghost"
     Then 退出码为 1，错误输出包含 "memo not found"
 
   # covers: ENQ-003
-  Scenario: [AC-005] 查看全部任务
-    Given 存在任务 "charlie"、"alpha"、"bravo"
+  Scenario: [AC-005] 查看全部 memo
+    Given 存在 memo "charlie"、"alpha"、"bravo"
     When 执行 "memobox status"
     Then 输出按 alpha、bravo、charlie 顺序排列的表格
 
@@ -136,3 +136,5 @@ Feature: 任务生命周期核心命令
 | 2026-07-25 | AC-006 补充断言"输出中不包含表头 NAME"——原文只说"输出引导提示"，正是这处不够具体导致了下游 design.md 的 SPEC-SPLIT | 偏差闭环 |
 | 2026-07-25 | 全部下游 Story 已 done，按状态转移表推进为 `done` | 状态机对齐 |
 | 2026-11-04 | 领域词统一为 memo：包路径 `internal/memo`、哨兵错误 `ErrMemoNotFound`、拒绝文案 `memo already running`；`stop`/`status` 与 `start` 一样去除首尾空白；写明不支持多进程并发写 | 样例与代码对齐 |
+| 2026-12-08 | 补记：上一行 2026-11-04 的变更是在本 ER 已 `done` 时原地完成的，其中"`stop`/`status` 去除首尾空白"属于行为变更，违反 STANDING 硬规则 1（应走 `sdd-revise`）。不改写历史；缺失的审计由 Story 复评 `EN-CORE-001-memo-lifecycle-review-r2` 补上 | 2026-12 复核 N-4 |
+| 2026-12-08 | 措辞澄清，不改行为：AC-004 前置"状态文件为空"改为"状态文件不存在（尚无任何 memo）"，与实现和测试一致（0 字节文件现按损坏处理；"损坏"的范围本 ER 未定义，已作为规格缺口记入 Story `delivery-notes.md` 第 6 节）；标题与场景中的"任务"按 `project-guidelines.md` 统一为 memo | 2026-12 复核 K-5、E4 |

@@ -219,9 +219,9 @@ Red → Green → Refactor; coverage from `acceptance-gates.md` only; drift ledg
 Run sdd-audit for EN-CORE-001-memo-lifecycle
 ```
 
-Critical/High cannot be ignored. Sample outcome: APPROVE.
+Critical/High cannot be ignored. Sample outcome: APPROVE in the first round (`audit-report-2026-07-25.md`). A later review found a High the first round missed, fixed it through the fast lane, and closed with re-review r2 (`audit-report.md`, APPROVE_WITH_COMMENTS).
 
-**Compare to:** `audit-report.md`
+**Compare to:** `audit-report-2026-07-25.md`, then `audit-report.md`
 
 ---
 
@@ -260,7 +260,8 @@ samples/memo-box/
     │   ├── design.md                  # ④ sdd-slice
     │   ├── build-plan.md
     │   ├── delivery-notes.md          # ⑤ sdd-build
-    │   └── audit-report.md            # ⑥ sdd-audit
+    │   ├── audit-report-2026-07-25.md # ⑥ sdd-audit, first round
+    │   └── audit-report.md            # ⑥ sdd-audit, re-review r2
     └── integrity-report.md            # ⑦ sdd-check
 ```
 

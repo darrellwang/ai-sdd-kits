@@ -43,7 +43,7 @@ memobox stop buy-milk     # 停止并输出耗时
 ### 3.1 测试与静态检查
 
 ```bash
-go test ./... -v -count=1     # 样例 26 个测试全绿
+go test ./... -v -count=1     # 样例 36 个测试（含子测试 56 个）全绿
 go test ./... -cover          # 对照 specs/acceptance-gates.md 门槛
 gofmt -l .                    # 无输出 = 通过
 go vet ./...                  # 无输出 = 通过
@@ -279,9 +279,9 @@ Run sdd-build for EN-CORE-001-memo-lifecycle
 Run sdd-audit for EN-CORE-001-memo-lifecycle
 ```
 
-Critical / High 不可忽略，修完必须复评。期望样例级结论：APPROVE。
+Critical / High 不可忽略，修完必须复评。样例首轮结论 APPROVE（`audit-report-2026-07-25.md`）；之后的复核发现了首轮漏掉的一个 High，按快速通道修复，并以复评 r2 闭环（`audit-report.md`，APPROVE_WITH_COMMENTS）。
 
-**对照产物：** `specs/stories/EN-CORE-001-memo-lifecycle/audit-report.md`
+**对照产物：** 先看 `specs/stories/EN-CORE-001-memo-lifecycle/audit-report-2026-07-25.md`，再看同目录的 `audit-report.md`
 
 ---
 
@@ -322,7 +322,8 @@ samples/memo-box/
     │   ├── design.md                  # ④ sdd-slice
     │   ├── build-plan.md              # ④ sdd-slice
     │   ├── delivery-notes.md          # ⑤ sdd-build
-    │   └── audit-report.md            # ⑥ sdd-audit
+    │   ├── audit-report-2026-07-25.md # ⑥ sdd-audit 首轮
+    │   └── audit-report.md            # ⑥ sdd-audit 复评 r2
     └── integrity-report.md            # ⑦ sdd-check
 ```
 
