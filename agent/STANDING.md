@@ -57,6 +57,6 @@ Read the Skill SKILL.md first; ask on [gate] steps.
 |--------|---------|
 | Recommended | `python3 <kit>/scripts/install.py . --ide <cursor\|codebuddy\|claude\|copilot>` — skills + a managed block in `AGENTS.md`; re-run to upgrade |
 | Manual | Copy this file to the product repo root as `AGENTS.md`; Claude Code also needs `@AGENTS.md` in `CLAUDE.md` |
-| Cursor without `AGENTS.md` | `agent/cursor/sdd-agent-kit.mdc` into `.cursor/rules/` — **instead of** `AGENTS.md`, never both |
+| Cursor without `AGENTS.md` (manual only) | `agent/cursor/sdd-agent-kit.mdc` into `.cursor/rules/` — **instead of** `AGENTS.md`, never both. `install.py` always writes `AGENTS.md`, so it removes this rule |
 
 Keep the rules in one place: every supported tool reads `AGENTS.md`, so a second copy is loaded twice.

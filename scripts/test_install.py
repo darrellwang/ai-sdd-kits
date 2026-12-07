@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import importlib.util
+import os
+import stat
 import sys
 import tempfile
 import unittest
@@ -83,6 +85,72 @@ class SkillInstallTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(run(Path(tmp)), 2)
 
+    def test_symlinked_skill_dir_stops_before_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as shared:
+            root = Path(tmp)
+            skills = root / ".cursor/skills"
+            skills.mkdir(parents=True)
+            (skills / KIT_SKILLS[-1]).symlink_to(shared, target_is_directory=True)
+            self.assertEqual(run(root, "--ide", "cursor"), 1)
+            self.assertEqual(sorted(p.name for p in skills.iterdir()), [KIT_SKILLS[-1]])
+            self.assertFalse((root / "AGENTS.md").exists())
+            self.assertEqual(list(Path(shared).iterdir()), [])
+
+    def test_file_in_place_of_skill_dir_stops_before_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skills = root / ".cursor/skills"
+            skills.mkdir(parents=True)
+            (skills / KIT_SKILLS[-1]).write_text("not a dir", encoding="utf-8")
+            self.assertEqual(run(root, "--ide", "cursor"), 1)
+            self.assertEqual(sorted(p.name for p in skills.iterdir()), [KIT_SKILLS[-1]])
+
+    def test_upgrade_replaces_read_only_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run(root, "--ide", "cursor")
+            locked_dir = root / ".cursor/skills/sdd-init/locked"
+            locked_dir.mkdir()
+            (locked_dir / "f.txt").write_text("x", encoding="utf-8")
+            os.chmod(locked_dir / "f.txt", stat.S_IREAD)
+            os.chmod(locked_dir, stat.S_IREAD | stat.S_IEXEC)
+            try:
+                self.assertEqual(run(root, "--ide", "cursor"), 0)
+                self.assertFalse(locked_dir.exists())
+                self.assertTrue((root / ".cursor/skills/sdd-init/SKILL.md").is_file())
+            finally:
+                if locked_dir.exists():
+                    os.chmod(locked_dir, stat.S_IRWXU)
+
+    def test_failed_copy_keeps_the_old_skill(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run(root, "--ide", "cursor")
+            marker = root / ".cursor/skills" / KIT_SKILLS[1] / "old.txt"
+            marker.write_text("old", encoding="utf-8")
+            real_copytree = mod.shutil.copytree
+            calls = []
+
+            def flaky(src, dst, *args, **kwargs):
+                result = real_copytree(src, dst, *args, **kwargs)
+                if Path(dst).name.endswith(".sdd-new"):
+                    calls.append(src)
+                    if len(calls) == 2:
+                        raise OSError("disk full")
+                return result
+
+            mod.shutil.copytree = flaky
+            try:
+                with self.assertRaises(OSError):
+                    run(root, "--ide", "cursor")
+            finally:
+                mod.shutil.copytree = real_copytree
+            self.assertEqual(marker.read_text(encoding="utf-8"), "old")
+            leftovers = [p.name for p in (root / ".cursor/skills").iterdir() if p.name.startswith(".")]
+            self.assertEqual(leftovers, [f".{KIT_SKILLS[1]}.sdd-new"])
+            self.assertEqual(run(root, "--ide", "cursor"), 0)
+            self.assertFalse(any(p.name.startswith(".") for p in (root / ".cursor/skills").iterdir()))
+
     def test_user_scope_targets_home(self) -> None:
         home = Path("/home/u")
         self.assertEqual(mod.skills_dir("claude", Path("/repo"), True, home), home / ".claude/skills")
@@ -117,9 +185,17 @@ class StandingInstructionTests(unittest.TestCase):
             root = Path(tmp)
             run(root, "--ide", "copilot")
             run(root, "--ide", "copilot", "--lang", "cn")
-            cn = (KIT / "agent/STANDING_cn.md").read_text(encoding="utf-8").strip()
-            self.assertIn(cn, self.agents(root))
+            self.assertIn(mod.standing_text("cn"), self.agents(root))
             self.assertEqual(self.agents(root).count(mod.BEGIN), 1)
+
+    def test_install_section_stays_in_the_kit(self) -> None:
+        for lang, heading in (("en", "## Install"), ("cn", "## 安装位置")):
+            with self.subTest(lang=lang), tempfile.TemporaryDirectory() as tmp:
+                run(Path(tmp), "--ide", "codebuddy", "--lang", lang)
+                text = self.agents(Path(tmp))
+                self.assertNotIn(heading, text)
+                self.assertNotIn(".mdc", text)
+                self.assertIn("## ", text)
 
     def test_legacy_plain_copy_is_converted_not_duplicated(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -130,6 +206,69 @@ class StandingInstructionTests(unittest.TestCase):
             text = self.agents(root)
             self.assertEqual(text.count("# SDD Agent Kit — Agent standing instructions"), 1)
             self.assertIn(mod.BEGIN, text)
+            self.assertEqual((root / "AGENTS.md.bak").read_text(encoding="utf-8"), legacy)
+
+    def test_end_line_quoted_in_user_rules_does_not_cut_them(self) -> None:
+        last_line = mod.standing_file("en").splitlines()[-1]
+        old = ("# SDD Agent Kit — Agent standing instructions\n\nold body\n\n" + mod.LEGACY_END_LINES[0]
+               + "\n\n## Team rules\n\nKEEP ME\n\n" + last_line + "\n\nKEEP ME TOO\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "AGENTS.md").write_text(old, encoding="utf-8")
+            self.assertEqual(run(root, "--ide", "cursor"), 0)
+            text = self.agents(root)
+            self.assertNotIn("old body", text)
+            for kept in ("## Team rules", "KEEP ME\n", last_line, "KEEP ME TOO"):
+                self.assertIn(kept, text)
+            self.assertEqual((root / "AGENTS.md.bak").read_text(encoding="utf-8"), old)
+
+    def test_existing_backup_is_not_overwritten(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "AGENTS.md").write_text((KIT / "agent/STANDING.md").read_text(encoding="utf-8"), encoding="utf-8")
+            (root / "AGENTS.md.bak").write_text("earlier backup", encoding="utf-8")
+            run(root, "--ide", "cursor")
+            self.assertEqual((root / "AGENTS.md.bak").read_text(encoding="utf-8"), "earlier backup")
+            self.assertTrue((root / "AGENTS.md.bak.1").is_file())
+
+    def assert_refused(self, root: Path, original: str) -> None:
+        self.assertEqual(run(root, "--ide", "cursor"), 1)
+        self.assertEqual(self.agents(root), original)
+        self.assertFalse((root / ".cursor").exists())
+
+    def test_reversed_markers_stop_before_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = f"{mod.END}\nnote\n{mod.BEGIN}\n"
+            (root / "AGENTS.md").write_text(original, encoding="utf-8")
+            self.assert_refused(root, original)
+
+    def test_begin_without_end_stops_before_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = f"# Rules\n\n{mod.BEGIN}\n\nhalf a block\n"
+            (root / "AGENTS.md").write_text(original, encoding="utf-8")
+            self.assert_refused(root, original)
+
+    def test_two_blocks_stop_before_writing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            block = f"{mod.BEGIN}\n\nx\n\n{mod.END}\n"
+            original = block + "\n" + block
+            (root / "AGENTS.md").write_text(original, encoding="utf-8")
+            self.assert_refused(root, original)
+
+    def test_markers_inside_a_code_fence_are_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fenced = f"# Notes\n\n```\n{mod.END}\n{mod.BEGIN}\n```\n"
+            (root / "AGENTS.md").write_text(fenced, encoding="utf-8")
+            self.assertEqual(run(root, "--ide", "cursor"), 0)
+            self.assertEqual(run(root, "--ide", "cursor"), 0)
+            text = self.agents(root)
+            self.assertTrue(text.startswith(fenced))
+            self.assertEqual(text.count(mod.BEGIN), 2)
+            self.assertEqual(text.count(mod.standing_text("en")), 1)
 
     def test_old_kit_version_copy_is_replaced_and_user_rules_kept(self) -> None:
         # A plain copy of an older STANDING.md (text differs from today's) followed by team rules.
@@ -148,20 +287,35 @@ class StandingInstructionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "AGENTS.md").write_text(odd, encoding="utf-8")
-            run(root, "--ide", "cursor")
-            self.assertEqual(self.agents(root), odd)
+            self.assert_refused(root, odd)
 
-    def test_cursor_uses_agents_md_and_removes_legacy_rule(self) -> None:
+    def test_cursor_uses_agents_md_and_removes_legacy_rules(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             rules = root / ".cursor/rules"
             rules.mkdir(parents=True)
             (rules / "sdd-agent-kit.mdc").write_text("old kit rule", encoding="utf-8")
+            (rules / "sdd-agent-kit_cn.mdc").write_text("old kit rule", encoding="utf-8")
             (rules / "team.mdc").write_text("team rule", encoding="utf-8")
             run(root, "--ide", "cursor")
-            self.assertFalse((rules / "sdd-agent-kit.mdc").exists())
-            self.assertEqual((rules / "team.mdc").read_text(encoding="utf-8"), "team rule")
+            self.assertEqual([p.name for p in rules.iterdir()], ["team.mdc"])
             self.assertIn(mod.BEGIN, self.agents(root))
+
+    def test_legacy_rules_are_removed_for_any_ide(self) -> None:
+        # The block lands in AGENTS.md whatever --ide says, and Cursor users of the repo would read both.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rules = root / ".cursor/rules"
+            rules.mkdir(parents=True)
+            (rules / "sdd-agent-kit_cn.mdc").write_text("old kit rule", encoding="utf-8")
+            run(root, "--ide", "claude")
+            self.assertFalse((rules / "sdd-agent-kit_cn.mdc").exists())
+
+    def test_files_are_written_with_lf(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            run(Path(tmp), "--ide", "claude")
+            for name in ("AGENTS.md", "CLAUDE.md"):
+                self.assertNotIn(b"\r\n", (Path(tmp) / name).read_bytes())
 
     def test_claude_imports_agents_md_once(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

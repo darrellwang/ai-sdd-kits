@@ -41,12 +41,14 @@ python3 "$KIT_ROOT/scripts/install.py" --ide claude --user        # 只装用户
 
 | `--ide` | Skill 位置 | 常驻指令 |
 |---------|------------|----------|
-| `cursor` | `.cursor/skills/` | `AGENTS.md` 受管块（并删除旧的重复规则 `.cursor/rules/sdd-agent-kit.mdc`） |
+| `cursor` | `.cursor/skills/` | `AGENTS.md` 受管块 |
 | `codebuddy` | `.codebuddy/skills/` | `AGENTS.md` 受管块 |
 | `claude` | `.claude/skills/` | `AGENTS.md` 受管块 + `CLAUDE.md` 中一行 `@AGENTS.md` |
 | `copilot` | `.github/skills/` | `AGENTS.md` 受管块 |
 
-**`AGENTS.md` 是唯一来源**，任何工具都不会重复读取：Cursor、CodeBuddy、Copilot 直接读 `AGENTS.md`；Claude Code 读 `CLAUDE.md`，由它导入 `AGENTS.md`。已有的 `AGENTS.md` / `CLAUDE.md` 内容会保留，套件块只加一次。从旧版手动安装升级时，整份复制的 `STANDING.md` 会转换成受管块，旧的 Cursor 规则会被删除。§2.2–§2.2.1 是等价的手动做法。
+**`AGENTS.md` 是唯一来源**，任何工具都不会重复读取：Cursor、CodeBuddy、Copilot 直接读 `AGENTS.md`；Claude Code 读 `CLAUDE.md`，由它导入 `AGENTS.md`。已有的 `AGENTS.md` / `CLAUDE.md` 内容会保留，套件块只加一次。从旧版手动安装升级时，整份复制的 `STANDING.md` 会转换成受管块（原文件先备份为 `AGENTS.md.bak`）。无论 `--ide` 选了什么，旧的 Cursor 规则 `.cursor/rules/sdd-agent-kit.mdc` / `sdd-agent-kit_cn.mdc` 都会被删除，因为它们与 `AGENTS.md` 重复。受管块只含规则正文，不含"安装位置"一节。
+
+安装器先规划、后写入：受管块标记损坏、旧副本的结尾认不出、或某个 Skill 目录是符号链接或普通文件时，它报错并以退出码 1 结束，**什么都不写**。§2.2–§2.2.1 是等价的手动做法。
 
 ### 2.1 路径对照
 
@@ -90,7 +92,7 @@ grep -qx '@AGENTS.md' CLAUDE.md 2>/dev/null || echo '@AGENTS.md' >> CLAUDE.md
 
 如果 `AGENTS.md` 里已有你自己的规则，把套件正文粘进去而不是覆盖，或者用 §2.0 自动管理一个受管块。
 
-`agent/cursor/sdd-agent-kit_cn.mdc` 是给不想要 `AGENTS.md` 的 Cursor 仓库的**替代方案**。只能二选一，不要同时装：Cursor 两个都会读，规则会被加载两次。
+`agent/cursor/sdd-agent-kit_cn.mdc` 是给不想要 `AGENTS.md`、且手动安装的 Cursor 仓库的**替代方案**。只能二选一，不要同时装：Cursor 两个都会读，规则会被加载两次。`install.py` 总会写 `AGENTS.md`，因此会删除这条规则。
 
 > **CI：** `validate-specs.py` 随 `sdd-check/scripts/` 一起安装；CI 可以引用安装后的副本或套件仓库路径。
 

@@ -57,6 +57,6 @@
 |------|----------|
 | 推荐 | `python3 <kit>/scripts/install.py . --ide <cursor\|codebuddy\|claude\|copilot> --lang cn` —— 安装 Skill，并在 `AGENTS.md` 写入受管块；升级时重跑 |
 | 手动 | 把本文件复制到业务仓库根目录，命名为 `AGENTS.md`；Claude Code 还需在 `CLAUDE.md` 中写一行 `@AGENTS.md` |
-| 不想要 `AGENTS.md` 的 Cursor 仓库 | 把 `agent/cursor/sdd-agent-kit_cn.mdc` 放进 `.cursor/rules/` —— **代替** `AGENTS.md`，不要两者都装 |
+| 不想要 `AGENTS.md` 的 Cursor 仓库（仅限手动安装） | 把 `agent/cursor/sdd-agent-kit_cn.mdc` 放进 `.cursor/rules/` —— **代替** `AGENTS.md`，不要两者都装。`install.py` 总会写 `AGENTS.md`，因此会删除这条规则 |
 
 规则只放一处：所有支持的工具都会读 `AGENTS.md`，再放一份就会被加载两次。

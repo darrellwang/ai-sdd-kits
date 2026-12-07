@@ -41,12 +41,14 @@ python3 "$KIT_ROOT/scripts/install.py" --ide claude --user        # user-level s
 
 | `--ide` | Skills | Standing instructions |
 |---------|--------|-----------------------|
-| `cursor` | `.cursor/skills/` | `AGENTS.md` block (removes the old duplicate `.cursor/rules/sdd-agent-kit.mdc`) |
+| `cursor` | `.cursor/skills/` | `AGENTS.md` block |
 | `codebuddy` | `.codebuddy/skills/` | `AGENTS.md` block |
 | `claude` | `.claude/skills/` | `AGENTS.md` block + `@AGENTS.md` line in `CLAUDE.md` |
 | `copilot` | `.github/skills/` | `AGENTS.md` block |
 
-**`AGENTS.md` is the single source**, so no tool reads the rules twice: Cursor, CodeBuddy and Copilot read `AGENTS.md` directly; Claude Code reads `CLAUDE.md`, which imports it. Existing `AGENTS.md` / `CLAUDE.md` content is kept and the kit block is added once. Upgrading from an older manual install converts a plain copy of `STANDING.md` into the managed block and removes the old Cursor rule. §2.2–§2.2.1 are the manual equivalent.
+**`AGENTS.md` is the single source**, so no tool reads the rules twice: Cursor, CodeBuddy and Copilot read `AGENTS.md` directly; Claude Code reads `CLAUDE.md`, which imports it. Existing `AGENTS.md` / `CLAUDE.md` content is kept and the kit block is added once. Upgrading from an older manual install converts a plain copy of `STANDING.md` into the managed block (the old file is saved as `AGENTS.md.bak` first). Whatever `--ide` says, the old Cursor rules `.cursor/rules/sdd-agent-kit.mdc` / `sdd-agent-kit_cn.mdc` are removed, because they duplicate `AGENTS.md`. The block holds the rules only, not the Install section.
+
+The installer plans before it writes. If the block markers are damaged, an old copy's end is not recognised, or a skill path is a symlink or a plain file, it reports the problem and exits with code 1 **without writing anything**. §2.2–§2.2.1 are the manual equivalent.
 
 ### 2.1 Path map
 
@@ -88,7 +90,7 @@ grep -qx '@AGENTS.md' CLAUDE.md 2>/dev/null || echo '@AGENTS.md' >> CLAUDE.md
 
 If `AGENTS.md` already holds your own rules, paste the kit text into it instead of overwriting, or let §2.0 manage a block for you.
 
-`agent/cursor/sdd-agent-kit.mdc` is an **alternative** for Cursor repos that do not want an `AGENTS.md`. Use it *instead of* `AGENTS.md`, never with it: Cursor reads both, and the rules would load twice.
+`agent/cursor/sdd-agent-kit.mdc` is an **alternative** for Cursor repos that do not want an `AGENTS.md` and install by hand. Use it *instead of* `AGENTS.md`, never with it: Cursor reads both, and the rules would load twice. `install.py` always writes `AGENTS.md`, so it removes this rule.
 
 > **CI:** `validate-specs.py` ships inside `sdd-check/scripts/`; point CI at the installed copy or at the kit path.
 
