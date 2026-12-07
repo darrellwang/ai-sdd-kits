@@ -51,12 +51,22 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "unknown command %q\n\n%s", args[0], usage)
 		return 2
 	}
+	var uerr usageError
+	if errors.As(err, &uerr) {
+		fmt.Fprintln(stderr, uerr)
+		return 2
+	}
 	if err != nil {
 		fmt.Fprintf(stderr, "error: %v\n", err)
 		return 1
 	}
 	return 0
 }
+
+// usageError marks a malformed command line. run exits 2 for it, 1 for any other error.
+type usageError string
+
+func (e usageError) Error() string { return "usage: " + string(e) }
 
 func statePath() string {
 	home := os.Getenv("MEMOBOX_HOME")
@@ -68,7 +78,7 @@ func statePath() string {
 
 func cmdStart(mgr *memo.Manager, args []string, w io.Writer) error {
 	if len(args) != 1 {
-		return errors.New("usage: memobox start <name>")
+		return usageError("memobox start <name>")
 	}
 	item, err := mgr.Start(args[0])
 	if err != nil {
@@ -80,7 +90,7 @@ func cmdStart(mgr *memo.Manager, args []string, w io.Writer) error {
 
 func cmdStop(mgr *memo.Manager, args []string, w io.Writer) error {
 	if len(args) != 1 {
-		return errors.New("usage: memobox stop <name>")
+		return usageError("memobox stop <name>")
 	}
 	item, err := mgr.Stop(args[0])
 	if err != nil {
@@ -91,6 +101,9 @@ func cmdStop(mgr *memo.Manager, args []string, w io.Writer) error {
 }
 
 func cmdStatus(mgr *memo.Manager, args []string, w io.Writer) error {
+	if len(args) > 1 {
+		return usageError("memobox status [name]")
+	}
 	if len(args) == 1 {
 		item, err := mgr.Status(args[0])
 		if err != nil {

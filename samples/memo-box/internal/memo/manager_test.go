@@ -206,3 +206,60 @@ func TestDuration_RunningVsStopped(t *testing.T) {
 		t.Errorf("stopped duration = %v, want 2m (clock-independent)", d)
 	}
 }
+
+func reload(t *testing.T, m *Manager, name string) Memo {
+	t.Helper()
+	memos, err := NewStore(m.store.Path()).Load()
+	if err != nil {
+		t.Fatalf("reload: %v", err)
+	}
+	item, ok := memos[name]
+	if !ok {
+		t.Fatalf("memo %q not on disk; have %v", name, memos)
+	}
+	return item
+}
+
+func TestStart_PersistsMemo(t *testing.T) {
+	m := newTestManager(t)
+	if _, err := m.Start("a"); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	got := reload(t, m, "a")
+	if got.Status != StatusRunning || !got.StartedAt.Equal(fixedNow) || got.StoppedAt != nil {
+		t.Errorf("on disk = %+v, want running since %v", got, fixedNow)
+	}
+}
+
+func TestStart_AlreadyRunningKeepsStartedAt(t *testing.T) {
+	m := newTestManager(t)
+	if _, err := m.Start("a"); err != nil {
+		t.Fatalf("first Start: %v", err)
+	}
+	m.now = func() time.Time { return fixedNow.Add(time.Hour) }
+	if _, err := m.Start("a"); !errors.Is(err, ErrAlreadyRunning) {
+		t.Fatalf("err = %v, want ErrAlreadyRunning", err)
+	}
+	if got := reload(t, m, "a"); !got.StartedAt.Equal(fixedNow) {
+		t.Errorf("StartedAt = %v, want unchanged %v", got.StartedAt, fixedNow)
+	}
+}
+
+func TestStop_PersistsStoppedAt(t *testing.T) {
+	m := newTestManager(t)
+	if _, err := m.Start("a"); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	stopAt := fixedNow.Add(90 * time.Second)
+	m.now = func() time.Time { return stopAt }
+	if _, err := m.Stop("a"); err != nil {
+		t.Fatalf("Stop: %v", err)
+	}
+	got := reload(t, m, "a")
+	if got.Status != StatusStopped || got.StoppedAt == nil || !got.StoppedAt.Equal(stopAt) {
+		t.Errorf("on disk = %+v, want stopped at %v", got, stopAt)
+	}
+	if !got.StartedAt.Equal(fixedNow) {
+		t.Errorf("StartedAt = %v, want %v", got.StartedAt, fixedNow)
+	}
+}
